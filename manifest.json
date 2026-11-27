@@ -1,0 +1,17 @@
+{
+  "name": "Carnet de zoo – Planet Zoo 2",
+  "short_name": "Carnet Zoo",
+  "description": "Fiches espèces, habitats et suivi de ton zoo Planet Zoo 2",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f0e1",
+  "theme_color": "#2f6b44",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
