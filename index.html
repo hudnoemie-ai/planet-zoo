@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de zoo – Planet Zoo 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e1; --paper:#fffdf6; --ink:#27322b; --muted:#6a7568; --line:#e3dcc6;
+  --green:#2f6b44; --green-d:#1f4a2f; --green-l:#dcecd8; --sand:#ecdfbd; --terra:#c4663a; --terra-l:#f7dfd2;
+  --water:#2a7f94; --water-l:#d6edf2; --amber:#c98a1b; --amber-l:#f8ebc9; --red:#b8402e; --red-l:#f6d9d3;
+  --r:16px; --shadow:0 1px 2px rgba(40,50,30,.08),0 6px 18px rgba(40,50,30,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.45;
+  background-image:radial-gradient(circle at 12% 8%,rgba(47,107,68,.07) 0,transparent 40%),radial-gradient(circle at 92% 2%,rgba(196,102,58,.07) 0,transparent 35%);
+  background-attachment:fixed}
+h1,h2,h3,h4{font-family:'Baloo 2','Nunito',sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(245,240,225,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--green),#4c9a62);display:grid;place-items:center;font-size:23px;box-shadow:var(--shadow)}
+.brand h1{font-size:25px;color:var(--green-d)}
+.brand small{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+nav.tabs{display:flex;gap:6px;margin-left:auto;background:var(--sand);padding:5px;border-radius:999px}
+nav.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:800;color:#5a5a3d}
+nav.tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:var(--shadow)}
+main{padding:22px 0 70px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.filters{padding:16px;display:grid;gap:12px;margin-bottom:18px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 240px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 40px;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+.search input:focus,select:focus,textarea:focus,.inp:focus{outline:3px solid rgba(47,107,68,.25);border-color:var(--green)}
+.search span{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.6}
+select,.inp{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;min-width:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;color:#46513f;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.count{color:var(--muted);font-weight:700;font-size:14px;margin:0 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:15px;text-align:left;display:grid;gap:9px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;position:relative;width:100%}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(40,50,30,.1),0 12px 26px rgba(40,50,30,.12)}
+.card .tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:20px;color:var(--green-d)}
+.card .lat{font-style:italic;color:var(--muted);font-size:13.5px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800}
+.pill.land{background:var(--green-l);color:var(--green-d)} .pill.aqua{background:var(--water-l);color:#17596a} .pill.viv{background:var(--amber-l);color:#7a5209}
+.pill.in{background:var(--terra);color:#fff}
+.pill.cons-ok{background:var(--green-l);color:var(--green-d)} .pill.cons-mid{background:var(--amber-l);color:#7a5209} .pill.cons-bad{background:var(--terra-l);color:#8a3a18} .pill.cons-crit{background:var(--red-l);color:var(--red)} .pill.cons-na{background:#ececdf;color:#59604f}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini div{background:#f6f2e4;border-radius:10px;padding:7px 8px}
+.mini b{display:block;font-family:'Baloo 2';font-size:17px;color:var(--ink)} .mini span{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.biomes{font-size:14px;color:#4b5645}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(30,40,28,.5);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 14px}
+.overlay.open{display:flex}
+.modal{background:var(--paper);border-radius:22px;max-width:880px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.m-head{padding:22px 24px 18px;background:linear-gradient(135deg,var(--green-d),var(--green));color:#fff;position:relative}
+.m-head h2{font-size:34px}
+.m-head .lat{font-style:italic;opacity:.85;margin-top:4px}
+.m-head .tag-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.m-close{position:absolute;right:14px;top:14px;border:0;background:rgba(255,255,255,.18);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px}
+.m-close:hover{background:rgba(255,255,255,.3)}
+.m-body{padding:20px 24px 26px;display:grid;gap:22px}
+.sec h3{font-size:21px;color:var(--green-d);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.nature{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nbox{border-radius:14px;padding:14px 15px;font-size:15.5px}
+.nbox b{display:block;font-family:'Baloo 2';font-size:15px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.nbox.wild{background:var(--green-l)} .nbox.tip{background:var(--terra-l)}
+.bul{margin:10px 0 0;padding-left:20px;display:grid;gap:5px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:#f6f2e4;border-radius:12px;padding:10px 12px}
+.tile span{display:block;font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.tile b{font-family:'Baloo 2';font-size:20px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.track{height:14px;border-radius:99px;background:#ece6d1;position:relative;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;border-radius:99px}
+.rel{display:flex;gap:7px;flex-wrap:wrap}
+.relchip{border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;background:#efe9d3;color:#3d4736}
+.relchip:hover{background:var(--sand)}
+.relchip.thrive{background:var(--green-l);color:var(--green-d)}
+.addbox{display:flex;gap:10px;flex-wrap:wrap;background:#f1ecd8;border-radius:14px;padding:14px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--green);color:#fff}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:#fff;color:var(--green-d);border:1.5px solid var(--line)} .btn.ghost:hover{background:#f4f0e0}
+.btn.danger{background:var(--red)} .btn.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+.note-src{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* zoo */
+.overall{padding:18px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.overall .big{font-family:'Baloo 2';font-size:44px;color:var(--green-d);line-height:1}
+.prog{flex:1 1 260px}
+.pbar{height:16px;border-radius:99px;background:#e7e0c8;overflow:hidden;display:flex}
+.pbar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:8px}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.zone{margin-bottom:22px}
+.zhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.zhead .ico{font-size:30px}
+.zhead input.zname{font-family:'Baloo 2';font-size:26px;font-weight:700;color:var(--green-d);background:transparent;border:2px dashed transparent;border-radius:10px;padding:2px 8px;min-width:0;width:min(100%,360px)}
+.zhead input.zname:hover,.zhead input.zname:focus{border-color:var(--line);background:#fff;outline:none}
+.zhead small{color:var(--muted);font-weight:700}
+.zhead .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.encl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.encl{padding:15px;display:grid;gap:11px;border-left:6px solid var(--line)}
+.encl.todo{border-left-color:#c9c2a7} .encl.doing{border-left-color:var(--amber)} .encl.done{border-left-color:var(--green)}
+.erow{display:flex;gap:8px;align-items:center}
+.erow input.ename{flex:1;font-family:'Baloo 2';font-size:19px;font-weight:700;border:2px dashed transparent;border-radius:10px;padding:2px 6px;background:transparent;min-width:0}
+.erow input.ename:hover,.erow input.ename:focus{border-color:var(--line);background:#fff;outline:none}
+.spchips{display:flex;gap:7px;flex-wrap:wrap}
+.spchip{display:inline-flex;align-items:center;border-radius:999px;background:var(--green-l);color:var(--green-d);font-weight:800;font-size:14px;overflow:hidden}
+.spchip button{border:0;background:transparent;color:inherit;padding:5px 6px 5px 11px;font-weight:800}
+.spchip button.x{padding:5px 10px 5px 4px;opacity:.6} .spchip button:hover{background:rgba(0,0,0,.07)}
+.verdict{border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600}
+.verdict.great{background:var(--green-l);color:var(--green-d)} .verdict.ok{background:#e9f1d8;color:#3d5a1f} .verdict.bad{background:var(--red-l);color:var(--red)} .verdict.solo{background:#f1ecd8;color:#5a5a3d} .verdict.warn{background:var(--amber-l);color:#7a5209}
+.verdict ul{margin:6px 0 0;padding-left:18px;font-weight:600}
+.sugg{font-size:13.5px;color:var(--muted);font-weight:700}
+.sugg .relchip{font-size:13px;padding:4px 10px;margin:3px 3px 0 0}
+.addsp{display:flex;gap:8px}
+.addsp input{flex:1;min-width:0}
+.encl textarea{width:100%;min-height:54px;border-radius:12px;border:1.5px solid var(--line);padding:9px 11px;background:#fff;resize:vertical;font-size:14.5px}
+.newzone{display:flex;gap:10px;flex-wrap:wrap;padding:16px;margin-top:6px}
+.backup{padding:16px;margin-top:22px;display:grid;gap:10px}
+.backup textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border-radius:12px;border:1.5px solid var(--line);padding:10px}
+.about{padding:24px;display:grid;gap:12px;max-width:780px}
+.about h2{color:var(--green-d)}
+.about a{color:var(--green-d);font-weight:800}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--green-d);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:90;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){
+  .nature{grid-template-columns:1fr}
+  .bar{grid-template-columns:86px 1fr 70px;font-size:13px}
+  nav.tabs{width:100%;margin-left:0} nav.tabs button{flex:1;padding:8px 6px}
+  .m-head h2{font-size:28px}
+  .encl-grid{grid-template-columns:1fr}
+  .overlay{padding:0} .modal{border-radius:0;min-height:100%}
+}
+
+.banner{position:relative;height:86px;margin:-15px -15px 2px;border-radius:16px 16px 0 0;overflow:hidden;background:#dfe8d4}
+.banner svg{display:block;width:100%;height:100%}
+.banner .av{position:absolute;left:12px;bottom:-4px;font-size:46px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.m-head .av{font-size:54px;line-height:1;display:block;margin-bottom:6px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.scene{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.scene svg{display:block;width:100%;height:150px}
+.scene figcaption{padding:10px 13px;font-size:14.5px}
+.scene figcaption b{display:block;font-family:'Baloo 2';font-size:17px;color:var(--green-d)}
+.scene{margin:0}
+.croq{display:grid;grid-template-columns:minmax(260px,1.3fr) 1fr;gap:16px;align-items:start}
+.croq svg{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+.legend2{display:grid;gap:8px;font-size:14.5px}
+.legend2 div{display:flex;gap:9px;align-items:flex-start}
+.legend2 i{flex:0 0 18px;height:18px;border-radius:5px;margin-top:2px;display:block}
+.legend2 small{color:var(--muted);display:block}
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.photos a{display:inline-flex;gap:7px;align-items:center;text-decoration:none;background:#fff;border:1.5px solid var(--line);color:var(--green-d);font-weight:800;border-radius:12px;padding:9px 14px}
+.photos a:hover{background:#f4f0e0}
+@media(max-width:700px){.croq{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <div class="brand"><div class="logo" aria-hidden="true">🦒</div><div><h1>Carnet de zoo</h1><small>Planet Zoo 2 · 135 espèces de la Zoopédie</small></div></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="especes" aria-selected="true">Espèces</button>
+    <button role="tab" data-tab="zoo" aria-selected="false">Mon zoo</button>
+    <button role="tab" data-tab="infos" aria-selected="false">À propos</button>
+  </nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Fiche espèce"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const D=[{"i":0,"n":"Pirolle à queue courte","l":"Cissa thalassina","b":["Tropical"],"c":"Aves","o":"Asie du Sud-Est","st":"Espèce en danger critique d’extinction","fc":"$337.00","ch":"Neutral","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"50m²","sh":"2m²","fl":"25m²","fr":"Niveau 1","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"30-100","SABLE":"0-20","ROCHE":"0-20","HERBE":"0-50"},"ne":[11,21,15,67,5,7,17,63]},{"i":1,"n":"Rhinocéros noir","l":"Diceros bicornis","b":["Désert","Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger critique d’extinction","fc":"$836.00","ch":"Shy","rp":"Polygynie","g":"1 - 3","gm":"1 - 1","gf":"1 - 2","mx":"1","sp":"770m²","sh":"40m²","fr":"Niveau 4","fh":"2m","t":"14°C à 41°C","ter":{"TERRE":"10-60","SABLE":"10-40","ROCHE":"0-20","HERBE":"10-60","DÉTREMPÉ":"10-40"},"ne":[127,101,84]},{"i":2,"n":"Autruche d’Afrique","l":"Struthio camelus","b":["Prairie"],"c":"Aves","o":"Afrique","st":"Préoccupation mineure","fc":"$235.00","ch":"Confident","rp":"Polygynie","g":"1 - 8","gm":"1 - 2","gf":"1 - 2","mx":"1","sp":"300m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"20-60","SABLE":"0-60","ROCHE":"0-20","HERBE":"20-80","DÉTREMPÉ":"0-10"},"ne":[38,44,98,72,74,101,84,102,41,32,52,108,114]},{"i":3,"n":"Binturong","l":"Arctictis binturong","b":["Tropical"],"c":"Mammalia","o":"Asie","st":"Espèce vulnérable","fc":"$468.00","ch":"Shy","rp":"Monogamie","g":"1 - 5","gm":"1 - 5","gf":"1 - 5","mx":"5","sp":"182m²","sh":"4m²","cb":"60m²","fr":"Niveau 2","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"0-100","SABLE":"0-20","ROCHE":"0-20","HERBE":"0-100"}},{"i":4,"n":"Panda géant","l":"Ailuropoda melanoleuca","b":["Climat tempéré"],"c":"Mammalia","o":"Asie","st":"Espèce vulnérable","fc":"$1089.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 10","gm":"1 - 10","gf":"1 - 10","mx":"9","sp":"650m²","sh":"15m²","fr":"Niveau 4","fh":"2m","t":"14°C à 33°C","ter":{"TERRE":"20-60","SABLE":"0-40","ROCHE":"10-50","HERBE":"10-50","NEIGE":"0-100"},"ne":[120]},{"i":5,"n":"Orang-outan de Sumatra","l":"Pongo abelii","b":["Tropical"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce en danger critique d’extinction","fc":"$1248.00","ch":"Confident","rp":"Polygynie","g":"1 - 6","gm":"1 - 1","gf":"1 - 6","mx":"1","sp":"780m²","sh":"15m²","cb":"120m²","fr":"Niveau 3","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-20","ROCHE":"0-40","HERBE RASE":"20-100","DÉTREMPÉ":"0-10"},"ne":[11,21,15,67,0,7,17,63]},{"i":6,"n":"Lamantin des Caraïbes","l":"Trichechus manatus","b":["Estuarien","Lacs et rivières","Mangrove","Haute mer","Zones humides"],"c":"Mammalia","o":"Océan Atlantique, côtes du continent américain","st":"Espèce vulnérable","fc":"$539.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 8","gm":"1 - 8","gf":"1 - 8","mx":"7","im":"150m²","fr":"Niveau 2","fh":"1m","t":"23°C à 30°C","sa":"Toutes les salinités","ter":{"TERRE":"0-50","SABLE":"30-100","ROCHE":"0-30","EAU PROFONDE":"20m²"}},{"i":7,"n":"Loutre cendrée","l":"Aonyx cinereus","b":["Estuarien","Lacs et rivières","Mangrove","Tropical","Zones humides"],"c":"Mammalia","o":"Asie","st":"Espèce vulnérable","fc":"$385.00","ch":"Confident","rp":"Monogamie","g":"2 - 15","gm":"2 - 15","gf":"2 - 6","mx":"14","sp":"120m²","sh":"5m²","im":"40m²","fr":"Niveau 2","fh":"1.25m","t":"18°C à 33°C","ter":{"TERRE":"0-50","SABLE":"0-60","ROCHE":"0-20","HERBE":"20-100","HERBE RASE":"15-100","DÉTREMPÉ":"0-100","EAU PROFONDE":"30m²"},"ne":[11,21,15,67,0,5,17,63]},{"i":8,"n":"Carpe koï","l":"Cyprinus sp.","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Présence dans le monde entier","st":"Espèce domestiquée","fc":"$180.00","ch":"Neutral","g":"1 - 5","t":"18°C à 25°C","sa":"Eau douce","ter":{"EAU PROFONDE":"50m²"},"ne":[39]},{"i":9,"n":"Mourine javanaise","l":"Rhinoptera javanica","b":["Estuarien","Haute mer","Récif"],"c":"Chondrichthyes","o":"Indo-Pacifique, récifs et côtes","st":"Espèce en danger","fc":"$297.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"5 - 40","gm":"5 - 40","gf":"5 - 40","mx":"40","fr":"Niveau 2","fh":"1m","t":"24°C à 30°C","sa":"Eau saumâtre, eau salée","ter":{"TERRE":"0-50","SABLE":"50-100","ROCHE":"0-20","EAU PROFONDE":"80m²"},"e":[73,29,88,95,97,82,10,56,49,113,119],"ne":[96]},{"i":10,"n":"Requin-taureau","l":"Carcharias taurus","b":["Récif"],"c":"Chondrichthyes","o":"Régions côtières tempérées et subtropicales du monde entier","st":"Espèce en danger critique d’extinction","fc":"$715.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"2 - 6","gm":"2 - 6","gf":"2 - 6","mx":"6","fr":"Niveau 3","fh":"1m","t":"16°C à 28°C","sa":"Eau salée","ter":{"TERRE":"0-100","SABLE":"20-100","ROCHE":"0-20","EAU PROFONDE":"420m²"},"ne":[73,29,96,88,9,95,97,82,56,49,113,119]},{"i":11,"n":"Babiroussa des Célèbes","l":"Babyrousa celebensis","b":["Tropical"],"c":"Mammalia","o":"Asie","st":"Espèce vulnérable","fc":"$257.00","ch":"Confident","rp":"Polygynie","g":"1 - 5","gm":"1 - 1","gf":"1 - 4","mx":"1","sp":"350m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"18°C à 33°C","ter":{"TERRE":"40-100","SABLE":"0-50","ROCHE":"0-30","HERBE":"0-50"},"ne":[21,15,67,0,5,7,17,63]},{"i":12,"n":"Grizzly","l":"Ursus arctos horribilis","b":["Taïga","Climat tempéré","Toundra","Zones humides"],"c":"Mammalia","o":"Amérique du Nord","st":"Préoccupation mineure","fc":"$601.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"970m²","sh":"30m²","im":"30m²","fr":"Niveau 4","fh":"2m","t":"-15°C à 28°C","ter":{"TERRE":"10-100","SABLE":"0-20","ROCHE":"0-70","HERBE":"10-100","NEIGE":"0-100"}},{"i":13,"n":"Flamant rose","l":"Phoenicopterus roseus","b":["Estuarien","Climat tempéré","Zones humides"],"c":"Aves","o":"Afrique, Asie, Europe","st":"Préoccupation mineure","fc":"$36.00","ch":"Neutral","rp":"Monogamie","g":"20 - 500","gm":"20 - 500","gf":"20 - 500","mx":"499","sp":"100m²","sh":"2m²","fl":"60m²","im":"80m²","fr":"Niveau 1","fh":"1m","t":"14°C à 33°C","ter":{"TERRE":"30-60","SABLE":"0-5","ROCHE":"0-20","HERBE HAUTE":"20-50","DÉTREMPÉ":"20-100"},"ne":[21,72,107,65]},{"i":14,"n":"Rainette aux yeux rouges","l":"Agalychnis callidryas","b":["Tropical"],"c":"Amphibia","o":"Amérique du Sud, Amérique du Nord","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 5","t":"26°C à 31°C","hu":"80% à 90%"},{"i":15,"n":"Siamang","l":"Symphalangus syndactylus","b":["Tropical"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce en danger","fc":"$794.00","ch":"Confident","rp":"Monogamie","g":"2 - 6","gm":"2 - 6","gf":"2 - 6","mx":"5","sp":"240m²","sh":"10m²","cb":"60m²","fr":"Niveau 2","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-20","ROCHE":"0-40","HERBE RASE":"20-100","DÉTREMPÉ":"0-10"},"ne":[11,21,67,0,5,7,17,63]},{"i":16,"n":"Chameau de Bactriane","l":"Camelus bactrianus","b":["Désert","Prairie","Climat tempéré"],"c":"Mammalia","o":"Asie","st":"Espèce domestiquée","fc":"$293.00","ch":"Confident","rp":"Polygynie","g":"2 - 11","gm":"2 - 2","gf":"2 - 11","mx":"1","sp":"650m²","fr":"Niveau 2","fh":"1.25m","t":"-40°C à 40°C","ter":{"TERRE":"0-50","SABLE":"0-100","ROCHE":"0-20","HERBE":"0-80","NEIGE":"0-100","DÉTREMPÉ":"0-5"},"ne":[107,35]},{"i":17,"n":"Perruche à longs brins","l":"Belocercus longicaudus","b":["Tropical"],"c":"Aves","o":"Asie du Sud-Est","st":"Espèce vulnérable","fc":"$242.00","ch":"Confident","rp":"Monogamie","g":"2 - 12","gm":"2 - 12","gf":"2 - 12","mx":"11","sp":"6m²","sh":"1m²","fl":"6m²","fr":"Niveau 2","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"20-100","SABLE GROSSIER":"0-5","ROCHE":"0-20","HERBE":"0-50"},"ne":[11,21,15,67,0,5,7,63]},{"i":18,"n":"Méduse commune","l":"Aurelia aurita","b":["Estuarien","Haute mer"],"c":"Scyphozoa","o":"Monde entier","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 3","t":"9°C à 19°C","hu":"80% à 90%","sa":"Eau salée"},{"i":19,"n":"Demoiselle à trois points","l":"Dascyllus trimaculatus","b":["Mangrove","Récif"],"c":"Actinopterygii","o":"Océan Indien, océan Pacifique","st":"Préoccupation mineure","fc":"$125.00","ch":"Confident","g":"1 - 5","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,128,87,79,58,28,66,83,46,47]},{"i":20,"n":"Monarque","l":"Danaus plexippus","b":["Tropical","Prairie","Climat tempéré"],"c":"Insecta","o":"Amérique du Nord, Amérique du Sud, Asie, Océanie","st":"Espèce vulnérable","fc":"$225.00","g":"1 - 8","t":"21°C à 30°C","hu":"40% à 60%"},{"i":21,"n":"Sanglier","l":"Sus scrofa","b":["Tropical","Prairie","Climat tempéré","Zones humides"],"c":"Mammalia","o":"Europe, Asie, Afrique","st":"Préoccupation mineure","fc":"$111.00","ch":"Confident","rp":"Polygynie","g":"3 - 30","gm":"3 - 10","gf":"3 - 30","mx":"1","sp":"310m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"-6°C à 36°C","ter":{"TERRE":"30-50","SABLE":"10-50","ROCHE":"0-20","HERBE":"10-50","NEIGE":"0-100"},"ne":[11,126,72,107,13,15,67,0,5,7,17,63]},{"i":22,"n":"Gourami géant","l":"Osphronemus goramy","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Asie","st":"Préoccupation mineure","fc":"$125.00","ch":"Neutral","g":"1 - 5","t":"24°C à 28°C","sa":"Eau douce, eau saumâtre","ter":{"EAU PROFONDE":"100m²"},"ne":[106,86,57]},{"i":23,"n":"Éléphant d’Asie","l":"Elephas maximus","b":["Tropical","Prairie","Zones humides"],"c":"Mammalia","o":"Asie","st":"Espèce en danger","fc":"$1211.00","ch":"Confident","rp":"Polygynie","g":"3 - 30","gm":"3 - 5","gf":"3 - 30","mx":"1","sp":"376m²","sh":"55m²","im":"25m²","fr":"Niveau 4","fh":"3m","t":"14°C à 36°C","ter":{"TERRE":"20-40","SABLE":"10-40","ROCHE":"0-20","HERBE":"20-40","DÉTREMPÉ":"10-40"}},{"i":24,"n":"Lycaon","l":"Lycaon pictus","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger","fc":"$391.00","ch":"Confident","rp":"Monogamie","g":"2 - 27","gm":"2 - 27","gf":"2 - 27","mx":"26","sp":"930m²","sh":"10m²","fr":"Niveau 2","fh":"3m","t":"14°C à 36°C","ter":{"TERRE":"20-70","SABLE":"10-40","ROCHE":"0-30","HERBE":"20-70"}},{"i":25,"n":"Poisson-clown","l":"Amphiprion ocellaris","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs","st":"Préoccupation mineure","fc":"$120.00","ch":"Neutral","g":"1 - 5","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[93,132,19,128,87,79,58,28,66,83,46,47]},{"i":26,"n":"Scarabée sacré","l":"Scarabaeus sacer","b":["Désert"],"c":"Insecta","o":"Afrique, Europe, Asie","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 3","t":"20°C à 35°C","hu":"40% à 60%"},{"i":27,"n":"Scolopendre géante","l":"Scolopendra gigantea","b":["Tropical"],"c":"Chilopoda","o":"Amérique du Sud","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 2","t":"23°C à 29°C","hu":"50% à 84%"},{"i":28,"n":"Diagramme oriental","l":"Plectorhinchus vittatus","b":["Estuarien","Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et lagons","st":"Préoccupation mineure","fc":"$127.00","ch":"Neutral","g":"1 - 5","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"100m²"},"ne":[25,93,132,19,128,87,79,58,66,83,46,47]},{"i":29,"n":"Mérou géant","l":"Epinephelus lanceolatus","b":["Estuarien","Mangrove","Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Données insuffisantes","fc":"$334.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 5","gm":"1 - 1","gf":"1 - 5","mx":"1","fr":"Niveau 2","fh":"1m","t":"24°C à 29°C","sa":"Eau saumâtre, eau salée","ter":{"TERRE":"0-50","SABLE":"30-80","ROCHE":"20-70","EAU PROFONDE":"150m²"},"ne":[73,96,88,9,95,97,82,10,56,105,49,113,119]},{"i":30,"n":"Ours malais","l":"Helarctos malayanus","b":["Tropical","Zones humides"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce vulnérable","fc":"$700.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"920m²","sh":"20m²","cb":"30m²","im":"30m²","fr":"Niveau 3","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"50-100","SABLE":"0-10","ROCHE":"0-20","HERBE":"0-50"}},{"i":31,"n":"Panthère des neiges","l":"Panthera uncia","b":["Taïga","Toundra"],"c":"Mammalia","o":"Asie centrale","st":"Espèce vulnérable","fc":"$877.00","ch":"Shy","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 2","mx":"1","sp":"705m²","sh":"10m²","fr":"Niveau 2","fh":"3m","t":"-25°C à 10°C","ter":{"TERRE":"10-60","SABLE":"0-20","ROCHE":"30-80","HERBE":"10-60","NEIGE":"0-100","DÉTREMPÉ":"0-10"}},{"i":32,"n":"Phacochère commun","l":"Phacochoerus africanus","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$117.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 7","gm":"1 - 1","gf":"1 - 4","mx":"1","sp":"290m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"20-60","SABLE":"0-30","ROCHE":"0-20","HERBE RASE":"25-80","DÉTREMPÉ":"0-30"},"e":[38,44,98,72,74,101,84,102,2,41,52,108,114],"ne":[100,80]},{"i":33,"n":"Scarabée goliath","l":"Goliathus goliatus","b":["Tropical","Prairie"],"c":"Insecta","o":"Afrique","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 3","t":"23°C à 36°C","hu":"40% à 60%"},{"i":34,"n":"Scorpion forestier géant","l":"Gigantometrus swammerdami","b":["Tropical"],"c":"Arachnida","o":"Asie","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 6","t":"21°C à 30°C","hu":"65% à 85%"},{"i":35,"n":"Cheval de Przewalski","l":"Equus ferus przewalskii","b":["Désert","Prairie"],"c":"Mammalia","o":"(Ré)introduit dans les steppes asiatiques","st":"Espèce en danger","fc":"$368.00","ch":"Confident","rp":"Polygynie","g":"3 - 8","gm":"3 - 8","gf":"3 - 8","mx":"1","sp":"460m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"-26°C à 36°C","ter":{"TERRE":"10-60","SABLE":"0-30","ROCHE":"0-20","HERBE":"40-100","NEIGE":"0-100","DÉTREMPÉ":"0-10"},"ne":[16,107]},{"i":36,"n":"Grenouille vénéneuse de Lehmann","l":"Oophaga lehmanni","b":["Tropical"],"c":"Amphibia","o":"Amérique du Sud","st":"Espèce en danger critique d’extinction","fc":"$225.00","g":"1 - 2","t":"26°C à 31°C","hu":"80% à 90%"},{"i":37,"n":"Morpho bleu","l":"Morpho menelaus","b":["Tropical","Prairie"],"c":"Insecta","o":"Amérique du Sud","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 8","t":"21°C à 35°C","hu":"65% à 85%"},{"i":38,"n":"Nyala","l":"Tragelaphus angasii","b":["Prairie"],"c":"Mammalia","o":"Sud-est de l’Afrique","st":"Préoccupation mineure","fc":"$175.00","ch":"Shy","rp":"Polygynie","g":"1 - 5","gm":"1 - 1","gf":"1 - 5","mx":"1","sp":"340m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 41°C","ter":{"TERRE":"0-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-100","HERBE RASE":"25-100"},"e":[44,98,72,74,101,84,102,2,41,32,52,108,114]},{"i":39,"n":"Rotengle","l":"Scardinius erythrophthalmus","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$121.00","ch":"Neutral","g":"1 - 4","t":"18°C à 24°C","sa":"Eau douce","ter":{"EAU PROFONDE":"50m²"},"ne":[8]},{"i":40,"n":"Anaconda jaune","l":"Eunectes notaeus","b":["Prairie","Zones humides"],"c":"Reptilia","o":"Amérique du Sud","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 2","t":"25°C à 30°C","hu":"80% à 90%"},{"i":41,"n":"Vautour africain","l":"Gyps africanus","b":["Désert","Prairie"],"c":"Aves","o":"Afrique","st":"Espèce en danger critique d’extinction","fc":"$582.00","ch":"Shy","rp":"Monogamie","g":"6 - 80","gm":"6 - 40","gf":"6 - 40","mx":"40","sp":"475m²","sh":"10m²","fl":"60m²","fr":"Niveau 2","fh":"1m","t":"14°C à 41°C","ter":{"TERRE":"10-70","SABLE":"10-70","ROCHE":"0-20","HERBE RASE":"20-80","DÉTREMPÉ":"0-10"},"ne":[38,44,98,72,74,101,84,102,2,32,52,108,114]},{"i":42,"n":"Butor étoilé","l":"Botaurus stellaris","b":["Climat tempéré","Zones humides"],"c":"Aves","o":"Europe, Asie, Afrique","st":"Préoccupation mineure","fc":"$191.00","ch":"Neutral","rp":"Polygynie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"40m²","sh":"10m²","fl":"20m²","im":"25m²","fr":"Niveau 2","fh":"1m","t":"-6°C à 25°C","ter":{"TERRE":"10-30","SABLE":"0-10","ROCHE":"0-30","HERBE HAUTE":"30-100","DÉTREMPÉ":"20-100"}},{"i":43,"n":"Dragon de Komodo","l":"Varanus komodoensis","b":["Mangrove","Tropical","Zones humides"],"c":"Reptilia","o":"Asie du Sud-Est","st":"Espèce en danger","fc":"$353.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 2","mx":"1","sp":"285m²","sh":"25m²","im":"15m²","fr":"Niveau 2","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"30-100","SABLE":"0-40","ROCHE":"0-30","HERBE":"0-50","DÉTREMPÉ":"0-10"}},{"i":44,"n":"Hippotrague noir","l":"Hippotragus niger","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$244.00","ch":"Neutral","rp":"Polygynie","g":"3 - 11","gm":"3 - 6","gf":"3 - 11","mx":"1","sp":"450m²","sh":"12.5m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"10-40","SABLE":"0-30","ROCHE":"0-20","HERBE":"30-100","HERBE HAUTE":"25-100"},"e":[38,98,72,74,101,84,102,2,41,32,52,108,114]},{"i":45,"n":"Lémur catta","l":"Lemur catta","b":["Tropical"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger","fc":"$280.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"3 - 30","gm":"3 - 30","gf":"3 - 30","mx":"29","sp":"210m²","sh":"2m²","cb":"20m²","fr":"Niveau 2","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-20","ROCHE":"0-40","HERBE RASE":"10-40","DÉTREMPÉ":"0-10"},"ne":[133]},{"i":46,"n":"Thon rouge du Pacifique","l":"Thunnus orientalis","b":["Haute mer"],"c":"Actinopterygii","o":"Océan Pacifique","st":"Espèce quasi menacée","fc":"$278.00","ch":"Shy","g":"1 - 5","t":"17°C à 26°C","sa":"Eau salée","ter":{"EAU PROFONDE":"200m²"},"ne":[25,93,132,19,128,87,79,58,28,66,83,47]},{"i":47,"n":"Nason à éperons bleus","l":"Naso unicornis","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$116.00","ch":"Neutral","g":"1 - 5","t":"24°C à 29°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,128,87,79,58,28,66,83,46]},{"i":48,"n":"Vipère à cornes","l":"Cerastes cerastes","b":["Désert"],"c":"Reptilia","o":"Afrique, Asie","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 4","t":"23°C à 31°C","hu":"15% à 25%"},{"i":49,"n":"Baliste clown","l":"Balistoides conspicillum","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$132.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","fr":"Niveau 1","fh":"1m","t":"23°C à 30°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE FIN":"30-80","SABLE GROSSIER":"0-5","ROCHE":"20-70","EAU PROFONDE":"16m²"},"ne":[73,29,96,88,9,95,97,82,10,56,105,113,119]},{"i":50,"n":"Castor d’Europe","l":"Castor fiber","b":["Lacs et rivières","Taïga","Climat tempéré"],"c":"Mammalia","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$304.00","ch":"Neutral","rp":"Monogamie","g":"2 - 8","gm":"2 - 2","gf":"2 - 2","mx":"8","sp":"300m²","sh":"5m²","im":"210m²","fr":"Niveau 2","fh":"1.25m","t":"-5°C à 30°C","ter":{"TERRE":"10-60","SABLE":"10-60","ROCHE":"10-60","HERBE":"10-60","NEIGE":"0-100","DÉTREMPÉ":"0-100","EAU PROFONDE":"45m²"}},{"i":51,"n":"Escargot tigre","l":"Achatina achatina","b":["Tropical","Prairie"],"c":"Gastropoda","o":"Afrique","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 3","t":"20°C à 28°C","hu":"70% à 80%"},{"i":52,"n":"Gnou noir","l":"Connochaetes gnou","b":["Prairie"],"c":"Mammalia","o":"Sud de l’Afrique","st":"Préoccupation mineure","fc":"$169.00","ch":"Neutral","rp":"Polygynie","g":"4 - 20","gm":"4 - 9","gf":"4 - 20","mx":"1","sp":"410m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"20-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-80","HERBE HAUTE":"25-80","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,101,84,102,2,41,32,108,114]},{"i":53,"n":"Pangolin javanais","l":"Manis javanica","b":["Tropical"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce en danger critique d’extinction","fc":"$483.00","ch":"Neutral","rp":"Polygynie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"35m²","sh":"5m²","cb":"16m²","fr":"Niveau 2","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"40-100","SABLE":"0-30","ROCHE":"0-20","HERBE":"10-50"}},{"i":54,"n":"Piéride des jardins","l":"Phoebis sennae","b":["Prairie","Taïga","Climat tempéré"],"c":"Insecta","o":"Amérique du Nord, du Sud et centrale","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 8","t":"21°C à 28°C","hu":"50% à 84%"},{"i":55,"n":"Varan du Nil","l":"Varanus niloticus","b":["Prairie","Zones humides"],"c":"Reptilia","o":"Afrique subsaharienne et delta du Nil","st":"Préoccupation mineure","fc":"$125.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 3","gm":"1 - 3","gf":"1 - 3","mx":"1","sp":"220m²","im":"30m²","fr":"Niveau 2","fh":"0.5m","t":"20°C à 41°C","ter":{"TERRE":"30-80","SABLE":"0-40","ROCHE":"0-40","HERBE":"0-50","DÉTREMPÉ":"20-70"}},{"i":56,"n":"Vivaneau voilier","l":"Symphorichthys spilurus","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$121.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 10","gm":"1 - 1","gf":"1 - 10","mx":"1","fr":"Niveau 1","fh":"1m","t":"22°C à 29°C","sa":"Eau salée","ter":{"TERRE":"0-20","SABLE":"30-80","ROCHE":"20-70","EAU PROFONDE":"40m²"},"ne":[73,29,96,88,9,95,97,82,10,105,49,113,119]},{"i":57,"n":"Arc-en-ciel de Boeseman","l":"Melanotaenia boesemani","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Océanie","st":"Espèce en danger","fc":"$130.00","ch":"Neutral","g":"1 - 4","t":"25°C à 28°C","sa":"Eau douce","ter":{"EAU PROFONDE":"50m²"},"ne":[106,22,86]},{"i":58,"n":"Chirurgien-palette","l":"Paracanthurus hepatus","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$120.00","ch":"Neutral","g":"1 - 5","t":"23°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,128,87,79,28,66,83,46,47]},{"i":59,"n":"Gorille des plaines de l’Ouest","l":"Gorilla gorilla gorilla","b":["Tropical","Zones humides"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger critique d’extinction","fc":"$1328.00","ch":"Neutral","rp":"Polygynie","g":"3 - 6","gm":"3 - 6","gf":"3 - 6","mx":"1","sp":"1160m²","sh":"15m²","cb":"40m²","fr":"Niveau 3","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-20","ROCHE":"0-40","HERBE RASE":"20-100"},"ne":[115]},{"i":60,"n":"Mygale mexicaine à genoux orange","l":"Brachypelma hamorii","b":["Désert","Tropical","Climat tempéré"],"c":"Arachnida","o":"Amérique du Nord","st":"Espèce vulnérable","fc":"$225.00","g":"1 - 2","t":"23°C à 29°C","hu":"40% à 60%"},{"i":61,"n":"Lièvre variable","l":"Lepus timidus","b":["Taïga","Climat tempéré","Toundra"],"c":"Mammalia","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$116.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 5","gm":"1 - 5","gf":"1 - 5","mx":"4","sp":"200m²","sh":"5m²","fr":"Niveau 1","fh":"1.25m","t":"-30°C à 25°C","ter":{"TERRE":"0-40","SABLE":"10-30","ROCHE":"0-40","HERBE":"30-100","HERBE RASE":"25-100"}},{"i":62,"n":"Serpent brun","l":"Pseudonaja textilis","b":["Désert","Prairie","Climat tempéré"],"c":"Reptilia","o":"Océanie","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 5","t":"23°C à 29°C","hu":"60% à 85%"},{"i":63,"n":"Tapir de Malaisie","l":"Tapirus indicus","b":["Tropical","Zones humides"],"c":"Mammalia","o":"Asie","st":"Espèce en danger","fc":"$323.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"430m²","sh":"12m²","im":"37m²","fr":"Niveau 2","fh":"1.25m","t":"18°C à 33°C","ter":{"TERRE":"30-80","SABLE":"0-10","ROCHE":"0-20","HERBE":"20-50","DÉTREMPÉ":"0-100"},"ne":[11,21,15,67,0,5,7,17]},{"i":64,"n":"Tortue géante des Galápagos","l":"Chelonoidis nigra","b":["Tropical"],"c":"Reptilia","o":"Amérique du Sud","st":"Espèce vulnérable","fc":"$296.00","ch":"Confident","rp":"Polygynie","g":"1 - 4","gm":"1 - 2","gf":"1 - 4","mx":"1","sp":"230m²","sh":"10m²","fr":"Niveau 1","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"0-30","SABLE":"20-80","ROCHE":"0-40","HERBE RASE":"20-80","DÉTREMPÉ":"0-30"}},{"i":65,"n":"Bec-en-sabot du Nil","l":"Balaeniceps rex","b":["Zones humides"],"c":"Aves","o":"Afrique","st":"Espèce vulnérable","fc":"$714.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"200m²","sh":"5m²","fl":"50m²","fr":"Niveau 2","fh":"1m","t":"14°C à 33°C","ter":{"TERRE":"20-80","SABLE":"0-80","ROCHE":"0-20","HERBE":"20-80","DÉTREMPÉ":"20-100"},"ne":[13]},{"i":66,"n":"Chirurgien jaune","l":"Zebrasoma flavescens","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et lagons","st":"Préoccupation mineure","fc":"$117.00","ch":"Confident","g":"1 - 4","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,128,87,79,58,28,83,46,47]},{"i":67,"n":"Calao bicorne","l":"Buceros bicornis","b":["Tropical"],"c":"Aves","o":"Asie du Sud-Est","st":"Espèce vulnérable","fc":"$494.00","ch":"Neutral","rp":"Monogamie","g":"2 - 10","gm":"2 - 2","gf":"2 - 2","mx":"5","sp":"80m²","sh":"5m²","fl":"50m²","fr":"Niveau 2","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"40-100","SABLE":"0-5","ROCHE":"0-20","HERBE":"0-40","DÉTREMPÉ":"0-10"},"ne":[11,21,15,0,5,7,17,63]},{"i":68,"n":"Hyène tachetée","l":"Crocuta crocuta","b":["Désert","Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$328.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"2 - 3","gm":"2 - 3","gf":"2 - 3","mx":"2","sp":"940m²","sh":"10m²","fr":"Niveau 3","fh":"3m","t":"14°C à 41°C","ter":{"TERRE":"10-50","SABLE":"0-50","ROCHE":"0-50","HERBE":"20-80"}},{"i":69,"n":"Lynx boréal","l":"Lynx lynx","b":["Taïga","Climat tempéré","Toundra"],"c":"Mammalia","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$602.00","ch":"Shy","rp":"Promiscuité sexuelle","g":"1 - 3","gm":"1 - 1","gf":"1 - 3","mx":"1","sp":"615m²","sh":"10m²","cb":"20m²","fr":"Niveau 2","fh":"3m","t":"-25°C à 28°C","ter":{"TERRE":"0-40","SABLE":"0-20","ROCHE":"20-60","HERBE":"30-80","DÉTREMPÉ":"0-10"}},{"i":70,"n":"Machaon","l":"Papilio machaon","b":["Prairie","Taïga","Climat tempéré","Toundra"],"c":"Insecta","o":"Europe, Asie, Amérique du Nord","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 8","t":"18°C à 24°C","hu":"40% à 60%"},{"i":71,"n":"Pygargue à queue blanche","l":"Haliaeetus albicilla","b":["Taïga","Climat tempéré","Toundra","Zones humides"],"c":"Aves","o":"Eurasie, climat tempéré et boréal","st":"Préoccupation mineure","fc":"$866.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"400m²","sh":"10m²","fl":"50m²","fr":"Niveau 2","fh":"1m","t":"-20°C à 28°C","ter":{"TERRE":"20-100","SABLE":"20-100","ROCHE":"0-20","HERBE":"0-30","DÉTREMPÉ":"10-100"}},{"i":72,"n":"Buffle du Cap","l":"Syncerus caffer caffer","b":["Prairie","Zones humides"],"c":"Mammalia","o":"Afrique","st":"Espèce quasi menacée","fc":"$290.00","ch":"Neutral","rp":"Polygynie","g":"3 - 15","gm":"3 - 5","gf":"3 - 15","mx":"1","sp":"420m²","sh":"15m²","im":"20m²","fr":"Niveau 3","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"10-40","SABLE":"0-30","ROCHE":"0-20","HERBE":"30-100","HERBE RASE":"25-100","DÉTREMPÉ":"0-10"},"e":[38,44,98,74,101,84,102,2,41,32,52,108,114],"ne":[21,107,13]},{"i":73,"n":"Dorade coryphène","l":"Coryphaena hippurus","b":["Haute mer"],"c":"Actinopterygii","o":"Océan Atlantique, océan Indien, océan Pacifique","st":"Préoccupation mineure","fc":"$197.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 4","gm":"1 - 4","gf":"1 - 4","mx":"3","fr":"Niveau 2","fh":"1m","t":"24°C à 28°C","sa":"Eau salée","ter":{"TERRE":"0-70","SABLE":"30-100","ROCHE":"0-20","EAU PROFONDE":"400m²"},"ne":[29,96,88,9,95,97,82,10,56,105,49,113,119]},{"i":74,"n":"Gazelle de Thomson","l":"Eudorcas thomsonii","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$164.00","ch":"Neutral","rp":"Polygynie","g":"3 - 36","gm":"3 - 36","gf":"3 - 36","mx":"1","sp":"425m²","sh":"11m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"0-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-100","HERBE RASE":"25-100","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,101,84,102,2,41,32,52,108,114]},{"i":75,"n":"Grenouille goliath","l":"Conraua goliath","b":["Lacs et rivières"],"c":"Amphibia","o":"Afrique","st":"Espèce en danger","fc":"$225.00","g":"1 - 2","t":"26°C à 32°C","hu":"74% à 86%"},{"i":76,"n":"Hibou moyen-duc","l":"Asio otus","b":["Prairie","Taïga","Climat tempéré","Zones humides"],"c":"Aves","o":"Hémisphère nord","st":"Préoccupation mineure","fc":"$264.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"250m²","sh":"5m²","fl":"50m²","fr":"Niveau 2","fh":"1m","t":"-14°C à 36°C","ter":{"TERRE":"20-90","SABLE GROSSIER":"0-5","ROCHE":"0-20","HERBE":"10-80","DÉTREMPÉ":"0-40"}},{"i":77,"n":"Loup gris","l":"Canis lupus","b":["Désert","Tropical","Prairie","Taïga","Climat tempéré","Toundra"],"c":"Mammalia","o":"Europe, Asie, Amérique du Nord","st":"Préoccupation mineure","fc":"$524.00","ch":"Confident","rp":"Monogamie","g":"2 - 12","gm":"2 - 12","gf":"2 - 12","mx":"12","sp":"1162m²","sh":"10m²","fr":"Niveau 3","fh":"3m","t":"-18°C à 29°C","ter":{"TERRE":"10-50","SABLE":"10-50","ROCHE":"10-50","HERBE":"10-50","NEIGE":"0-100"}},{"i":78,"n":"Pachliopta jophon","l":"Pachliopta jophon","b":["Tropical"],"c":"Insecta","o":"Asie","st":"Espèce en danger","fc":"$225.00","g":"1 - 8","t":"21°C à 35°C","hu":"40% à 60%"},{"i":79,"n":"Poisson-bagnard","l":"Abudefduf vaigiensis","b":["Haute mer","Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$180.00","ch":"Neutral","g":"1 - 4","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,128,87,58,28,66,83,46,47]},{"i":80,"n":"Suricate","l":"Suricata suricatta","b":["Désert","Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$176.00","ch":"Confident","rp":"Polyandrie","g":"2 - 30","gm":"2 - 12","gf":"2 - 3","mx":"20","sp":"180m²","sh":"2m²","fr":"Niveau 1","fh":"1.25m","t":"14°C à 41°C","ter":{"TERRE":"20-70","SABLE":"30-70","ROCHE":"0-30","HERBE RASE":"0-30","DÉTREMPÉ":"0-5"},"ne":[100,32]},{"i":81,"n":"Toucan toco","l":"Ramphastos toco","b":["Tropical","Prairie","Zones humides"],"c":"Aves","o":"Amérique du Sud","st":"Préoccupation mineure","fc":"$238.00","ch":"Neutral","rp":"Monogamie","g":"1 - 2","gm":"1 - 2","gf":"1 - 2","mx":"1","sp":"50m²","sh":"10m²","fl":"20m²","fr":"Niveau 2","fh":"1m","t":"14°C à 36°C","ter":{"TERRE":"40-100","SABLE":"0-5","ROCHE":"0-20","HERBE":"0-40","DÉTREMPÉ":"0-50"},"ne":[133]},{"i":82,"n":"Requin-léopard","l":"Stegostoma tigrinum","b":["Estuarien","Mangrove","Haute mer","Récif"],"c":"Chondrichthyes","o":"Indo-Pacifique, récifs et lagons","st":"Espèce en danger","fc":"$448.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 20","gm":"1 - 20","gf":"1 - 20","mx":"20","fr":"Niveau 2","fh":"1m","t":"24°C à 29°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE":"20-100","ROCHE":"0-50","EAU PROFONDE":"36m²"},"e":[73,29,88,9,95,97,10,56,49,113,119],"ne":[96,105]},{"i":83,"n":"Carangue royale","l":"Gnathanodon speciosus","b":["Estuarien","Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Préoccupation mineure","fc":"$129.00","ch":"Neutral","g":"1 - 5","t":"24°C à 30°C","sa":"Eau salée","ter":{"EAU PROFONDE":"100m²"},"ne":[25,93,132,19,128,87,79,58,28,66,46,47]},{"i":84,"n":"Girafe réticulée","l":"Giraffa reticulata","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger","fc":"$838.00","ch":"Neutral","rp":"Polygynie","g":"3 - 12","gm":"3 - 12","gf":"3 - 12","mx":"3","sp":"1500m²","sh":"25m²","fr":"Niveau 3","fh":"2m","t":"12°C à 36°C","ter":{"TERRE":"0-50","SABLE":"10-50","ROCHE":"0-20","HERBE":"20-90","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,101,102,2,41,32,52,108,114],"ne":[127,1]},{"i":85,"n":"Grenouille-taureau","l":"Aquarana catesbeianus","b":["Lacs et rivières","Zones humides"],"c":"Amphibia","o":"Amérique du Nord","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 4","t":"23°C à 29°C","hu":"60% à 80%"},{"i":86,"n":"Loche clown","l":"Chromobotia macracanthus","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Asie","st":"Préoccupation mineure","fc":"$120.00","ch":"Shy","g":"1 - 5","t":"25°C à 30°C","sa":"Eau douce","ter":{"EAU PROFONDE":"100m²"},"ne":[106,22,57]},{"i":87,"n":"Pilchard de Californie","l":"Sardinops sagax","b":["Haute mer"],"c":"Actinopterygii","o":"Océan Atlantique, océan Indien, océan Pacifique","st":"Préoccupation mineure","fc":"$124.00","ch":"Neutral","g":"1 - 3","t":"15°C à 26°C","sa":"Eau saumâtre, eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,128,79,58,28,66,83,46,47]},{"i":88,"n":"Poisson-ballon à taches noires","l":"Arothron nigropunctatus","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et lagons","st":"Préoccupation mineure","fc":"$190.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 4","gm":"1 - 1","gf":"1 - 3","mx":"1","fr":"Niveau 1","fh":"1m","t":"23°C à 27°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE":"30-80","ROCHE":"20-70","EAU PROFONDE":"16m²"},"ne":[73,29,96,9,95,97,82,10,56,105,49,113,119]},{"i":89,"n":"Tortue diamant","l":"Malaclemys terrapin","b":["Estuarien","Mangrove","Zones humides"],"c":"Reptilia","o":"Amérique du Nord","st":"Espèce vulnérable","fc":"$225.00","g":"1 - 8","t":"21°C à 32°C","hu":"65% à 80%"},{"i":90,"n":"Boa constricteur","l":"Boa constrictor","b":["Tropical","Prairie"],"c":"Reptilia","o":"Amérique du Sud, Amérique centrale","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 2","t":"23°C à 31°C","hu":"60% à 80%"},{"i":91,"n":"Gavial du Gange","l":"Gavialis gangeticus","b":["Lacs et rivières","Tropical","Zones humides"],"c":"Reptilia","o":"Asie – Sous-continent indien","st":"Espèce en danger critique d’extinction","fc":"$489.00","ch":"Neutral","rp":"Polygynie","g":"1 - 7","gm":"1 - 1","gf":"1 - 7","mx":"1","sp":"110m²","im":"300m²","fr":"Niveau 2","fh":"1m","t":"14°C à 41°C","ter":{"TERRE":"0-60","SABLE":"40-100","ROCHE":"0-20","HERBE RASE":"0-40","DÉTREMPÉ":"0-100","EAU PROFONDE":"120m²"}},{"i":92,"n":"Monstre de Gila","l":"Heloderma suspectum","b":["Désert"],"c":"Reptilia","o":"Amérique du Nord","st":"Espèce quasi menacée","fc":"$225.00","g":"1 - 4","t":"24°C à 32°C","hu":"15% à 25%"},{"i":93,"n":"Poisson-cocher grégaire","l":"Heniochus diphreutes","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs","st":"Préoccupation mineure","fc":"$121.00","ch":"Neutral","g":"1 - 4","t":"24°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,132,19,128,87,79,58,28,66,83,46,47]},{"i":94,"n":"Poisson-tigre africain","l":"Hydrocynus vittatus","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Afrique","st":"Préoccupation mineure","fc":"$132.00","ch":"Neutral","g":"1 - 5","t":"22°C à 30°C","sa":"Eau douce","ter":{"EAU PROFONDE":"100m²"}},{"i":95,"n":"Raie aigle tachetée","l":"Aetobatus ocellatus","b":["Estuarien","Haute mer","Récif"],"c":"Chondrichthyes","o":"Indo-Pacifique, récifs et côtes","st":"Espèce en danger","fc":"$478.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 16","gm":"1 - 16","gf":"1 - 16","mx":"16","fr":"Niveau 2","fh":"1m","t":"24°C à 27°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE":"50-100","ROCHE":"0-20","EAU PROFONDE":"180m²"},"e":[73,29,88,9,97,82,10,56,49,113,119],"ne":[96]},{"i":96,"n":"Rascasse volante","l":"Pterois volitans","b":["Estuarien","Récif"],"c":"Actinopterygii","o":"Océan indo-pacifique, région occidentale","st":"Préoccupation mineure","fc":"$177.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 20","gm":"1 - 20","gf":"1 - 20","mx":"19","fr":"Niveau 2","fh":"1m","t":"22°C à 28°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE":"30-80","SABLE FIN":"25-80","ROCHE":"20-70","EAU PROFONDE":"16m²"},"ne":[73,29,88,9,95,97,82,10,56,49,113,119]},{"i":97,"n":"Requin pointes noires","l":"Carcharhinus melanopterus","b":["Estuarien","Mangrove","Récif"],"c":"Chondrichthyes","o":"Indo-Pacifique, récifs et côtes","st":"Espèce vulnérable","fc":"$520.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 10","gm":"1 - 10","gf":"1 - 10","mx":"9","fr":"Niveau 2","fh":"1m","t":"22°C à 28°C","sa":"Eau salée","ter":{"TERRE":"0-5","SABLE FIN":"20-100","SABLE GROSSIER":"0-5","ROCHE":"0-50","EAU PROFONDE":"210m²"},"ne":[73,29,96,88,9,95,82,10,56,49,113,119]},{"i":98,"n":"Springbok","l":"Antidorcas marsupialis","b":["Désert","Prairie"],"c":"Mammalia","o":"Sud de l’Afrique","st":"Préoccupation mineure","fc":"$164.00","ch":"Neutral","rp":"Polygynie","g":"3 - 36","gm":"3 - 36","gf":"3 - 36","mx":"1","sp":"425m²","sh":"11m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 41°C","ter":{"TERRE":"10-100","SABLE":"0-10","ROCHE":"0-20","HERBE":"30-100","HERBE HAUTE":"25-100"},"e":[38,44,72,74,101,84,102,2,41,32,52,108,114]},{"i":99,"n":"Léopard d’Afrique","l":"Panthera pardus pardus","b":["Tropical","Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce vulnérable","fc":"$848.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 2","mx":"1","sp":"705m²","sh":"10m²","cb":"45m²","fr":"Niveau 3","fh":"3m","t":"14°C à 36°C","ter":{"TERRE":"10-60","SABLE":"0-20","ROCHE":"0-40","HERBE":"10-90"}},{"i":100,"n":"Oryctérope du Cap","l":"Orycteropus afer","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$450.00","ch":"Neutral","rp":"Polygynie","g":"1 - 2","gm":"1 - 2","gf":"1 - 2","mx":"1","sp":"160m²","sh":"10m²","fr":"Niveau 2","fh":"1m","t":"14°C à 36°C","ter":{"TERRE":"20-50","SABLE":"0-30","ROCHE":"0-20","HERBE":"20-70"},"ne":[80,32]},{"i":101,"n":"Girafe Masaï","l":"Giraffa tippelskirchi","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger","fc":"$939.00","ch":"Neutral","rp":"Polygynie","g":"3 - 12","gm":"3 - 12","gf":"3 - 12","mx":"3","sp":"1500m²","sh":"25m²","fr":"Niveau 2","fh":"1.25m","t":"12°C à 36°C","ter":{"TERRE":"0-50","SABLE":"10-50","ROCHE":"0-20","HERBE":"20-90","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,84,102,2,41,32,52,108,114],"ne":[127,1]},{"i":102,"n":"Oryx gazelle","l":"Oryx gazella","b":["Désert","Prairie"],"c":"Mammalia","o":"Sud-ouest de l’Afrique","st":"Préoccupation mineure","fc":"$253.00","ch":"Neutral","rp":"Polygynie","g":"5 - 10","gm":"5 - 10","gf":"5 - 10","mx":"1","sp":"270m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 41°C","ter":{"TERRE":"10-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-100","HERBE HAUTE":"25-100","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,101,84,2,41,32,52,108,114]},{"i":103,"n":"Phyllie géante de Malaisie","l":"Phyllium giganteum","b":["Tropical"],"c":"Insecta","o":"Asie du Sud-Est","st":"Espèce non évaluée","fc":"$225.00","g":"1 - 2","t":"22°C à 30°C","hu":"50% à 70%"},{"i":104,"n":"Salamandre tachetée","l":"Salamandra salamandra","b":["Climat tempéré","Zones humides"],"c":"Amphibia","o":"Europe","st":"Espèce vulnérable","fc":"$225.00","g":"1 - 6","t":"15°C à 24°C","hu":"60% à 75%"},{"i":105,"n":"Poisson-lune","l":"Mola mola","b":["Haute mer"],"c":"Actinopterygii","o":"Monde entier","st":"Espèce vulnérable","fc":"$662.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 3","gm":"1 - 3","gf":"1 - 3","mx":"2","fr":"Niveau 2","fh":"1m","t":"10°C à 25°C","sa":"Eau salée","ter":{"TERRE":"0-100","SABLE":"0-100","ROCHE":"0-20","EAU PROFONDE":"300m²"},"ne":[73,29,88,82,56,49,119]},{"i":106,"n":"Tropheus moorii","l":"Tropheus moorii","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Afrique","st":"Préoccupation mineure","fc":"$120.00","ch":"Neutral","g":"1 - 5","t":"24°C à 27°C","sa":"Eau douce","ter":{"EAU PROFONDE":"50m²"},"ne":[22,86,57]},{"i":107,"n":"Cerf élaphe","l":"Cervus elaphus","b":["Climat tempéré"],"c":"Mammalia","o":"Europe, Asie, Afrique","st":"Préoccupation mineure","fc":"$173.00","ch":"Neutral","rp":"Polygynie","g":"3 - 9","gm":"3 - 10","gf":"3 - 15","mx":"1","sp":"360m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"-5°C à 28°C","ter":{"TERRE":"0-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-100","HERBE HAUTE":"25-100","DÉTREMPÉ":"0-10"},"ne":[126,21,72,16,13,35]},{"i":108,"n":"Gnou bleu","l":"Connochaetes taurinus","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Préoccupation mineure","fc":"$169.00","ch":"Neutral","rp":"Polygynie","g":"4 - 20","gm":"4 - 9","gf":"4 - 20","mx":"1","sp":"410m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"20-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"30-80","HERBE HAUTE":"25-80","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,101,84,102,2,41,32,52,114]},{"i":109,"n":"Kokoï de Colombie","l":"Phyllobates terribilis","b":["Tropical"],"c":"Amphibia","o":"Amérique du Sud","st":"Espèce en danger","fc":"$225.00","g":"1 - 2","t":"26°C à 31°C","hu":"80% à 90%"},{"i":110,"n":"Lion","l":"Panthera leo","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce vulnérable","fc":"$1262.00","ch":"Confident","rp":"Polygynie","g":"2 - 30","gm":"2 - 5","gf":"2 - 30","mx":"1","sp":"810m²","sh":"10m²","fr":"Niveau 3","fh":"3m","t":"14°C à 41°C","ter":{"TERRE":"10-80","SABLE":"0-60","ROCHE":"0-20","HERBE":"20-90","DÉTREMPÉ":"0-10"}},{"i":111,"n":"Ours brun d’Europe","l":"Ursus arctos arctos","b":["Taïga","Climat tempéré","Toundra"],"c":"Mammalia","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$601.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"970m²","sh":"30m²","im":"30m²","fr":"Niveau 3","fh":"3m","t":"-15°C à 28°C","ter":{"TERRE":"10-50","SABLE":"10-50","ROCHE":"10-50","HERBE":"10-50","NEIGE":"0-100"}},{"i":112,"n":"Scinque à langue bleue","l":"Tiliqua scincoides","b":["Tropical","Prairie","Climat tempéré"],"c":"Reptilia","o":"Océanie","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 2","t":"25°C à 35°C","hu":"50% à 60%"},{"i":113,"n":"Tortue imbriquée","l":"Eretmochelys imbricata","b":["Estuarien","Mangrove","Haute mer","Récif"],"c":"Reptilia","o":"Monde entier, océans tropicaux et tempérés","st":"Espèce en danger critique d’extinction","fc":"$548.00","ch":"Neutral","rp":"Monogamie","g":"1 - 4","gm":"1 - 4","gf":"1 - 4","mx":"1","fr":"Niveau 2","fh":"1m","t":"22°C à 30°C","sa":"Eau saumâtre, eau salée","ter":{"TERRE":"0-5","SABLE FIN":"50-100","SABLE GROSSIER":"0-5","ROCHE":"0-50","EAU PROFONDE":"100m²"},"ne":[73,29,96,88,9,95,97,82,10,56,49,119]},{"i":114,"n":"Zèbre des plaines","l":"Equus quagga","b":["Prairie"],"c":"Mammalia","o":"Afrique","st":"Espèce quasi menacée","fc":"$174.00","ch":"Confident","rp":"Polygynie","g":"3 - 6","gm":"3 - 6","gf":"3 - 6","mx":"1","sp":"460m²","sh":"10m²","fr":"Niveau 2","fh":"1.25m","t":"14°C à 36°C","ter":{"TERRE":"10-60","SABLE":"0-20","ROCHE":"0-20","HERBE":"40-80","DÉTREMPÉ":"0-10"},"e":[38,44,98,72,74,101,84,102,2,41,32,52,108]},{"i":115,"n":"Chimpanzé verus","l":"Pan troglodytes verus","b":["Tropical"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger critique d’extinction","fc":"$1221.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"5 - 15","gm":"5 - 10","gf":"5 - 15","mx":"10","sp":"780m²","sh":"10m²","cb":"80m²","fr":"Niveau 3","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-20","ROCHE":"0-40","HERBE RASE":"20-100","DÉTREMPÉ":"0-10"},"ne":[59]},{"i":116,"n":"Dendrolague de Goodfellow","l":"Dendrolagus goodfellowi","b":["Tropical"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce en danger","fc":"$541.00","ch":"Neutral","rp":"Polygynie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"200m²","sh":"7.5m²","cb":"20m²","fr":"Niveau 1","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"50-100","SABLE":"0-50","ROCHE":"0-20","HERBE":"0-30"}},{"i":117,"n":"Crocodile marin","l":"Crocodylus porosus","b":["Estuarien","Mangrove","Tropical"],"c":"Reptilia","o":"Asie, Océanie","st":"Préoccupation mineure","fc":"$391.00","ch":"Confident","rp":"Polygynie","g":"1 - 7","gm":"1 - 1","gf":"1 - 7","mx":"1","sp":"155m²","im":"75m²","fr":"Niveau 3","fh":"1m","t":"18°C à 33°C","ter":{"TERRE":"20-70","SABLE":"30-100","ROCHE":"0-40","HERBE RASE":"0-50","DÉTREMPÉ":"0-100","EAU PROFONDE":"30m²"}},{"i":118,"n":"Hippopotame commun","l":"Hippopotamus amphibius","b":["Lacs et rivières","Prairie","Zones humides"],"c":"Mammalia","o":"Afrique","st":"Espèce vulnérable","fc":"$728.00","ch":"Confident","rp":"Polygynie","g":"3 - 30","gm":"3 - 3","gf":"3 - 30","mx":"1","sp":"502m²","sh":"35m²","im":"502m²","fr":"Niveau 4","fh":"2m","t":"14°C à 36°C","ter":{"TERRE":"0-60","SABLE":"20-60","ROCHE":"0-20","HERBE":"20-60","HERBE HAUTE":"15-60","DÉTREMPÉ":"20-60"}},{"i":119,"n":"Napoléon","l":"Cheilinus undulatus","b":["Haute mer","Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs et côtes","st":"Espèce en danger","fc":"$343.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 10","gm":"1 - 1","gf":"1 - 10","mx":"1","fr":"Niveau 2","fh":"1m","t":"22°C à 30°C","sa":"Eau salée","ter":{"TERRE":"0-50","SABLE":"30-80","ROCHE":"20-70","EAU PROFONDE":"60m²"},"e":[73,29,88,9,95,97,82,10,56,49,113],"ne":[96,105]},{"i":120,"n":"Panda roux","l":"Ailurus fulgens","b":["Taïga","Climat tempéré"],"c":"Mammalia","o":"Asie","st":"Espèce en danger","fc":"$756.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"160m²","sh":"5m²","cb":"60m²","fr":"Niveau 2","fh":"3m","t":"-6°C à 28°C","ter":{"TERRE":"0-50","SABLE":"0-20","ROCHE":"0-20","HERBE":"50-100","DÉTREMPÉ":"0-5"},"ne":[4]},{"i":121,"n":"Paon-du-jour","l":"Aglais io","b":["Prairie","Climat tempéré"],"c":"Insecta","o":"Europe et Asie","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 8","t":"18°C à 25°C","hu":"60% à 80%"},{"i":122,"n":"Triton crêté du Danube","l":"Triturus dobrogicus","b":["Lacs et rivières","Zones humides"],"c":"Amphibia","o":"Europe","st":"Préoccupation mineure","fc":"$225.00","g":"1 - 6","t":"12°C à 25°C","hu":"55% à 75%"},{"i":123,"n":"Truite commune","l":"Salmo trutta","b":["Lacs et rivières"],"c":"Actinopterygii","o":"Europe, Asie de l’Ouest, Afrique du Nord","st":"Préoccupation mineure","fc":"$125.00","ch":"Confident","g":"1 - 5","t":"12°C à 19°C","sa":"Eau douce","ter":{"EAU PROFONDE":"50m²"}},{"i":124,"n":"Aigle royal","l":"Aquila chrysaetos","b":["Désert","Prairie","Taïga","Climat tempéré","Toundra"],"c":"Aves","o":"Amérique du Nord, Europe, Afrique du Nord, Asie","st":"Préoccupation mineure","fc":"$775.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"400m²","sh":"10m²","fl":"50m²","fr":"Niveau 2","fh":"1m","t":"-30°C à 30°C","ter":{"TERRE":"20-100","SABLE":"20-100","ROCHE":"0-20","HERBE":"0-30"}},{"i":125,"n":"Axolotl","l":"Ambystoma mexicanum","b":["Lacs et rivières"],"c":"Amphibia","o":"Amérique du Nord","st":"Espèce en danger critique d’extinction","fc":"$225.00","g":"1 - 5","t":"15°C à 20°C","hu":"80% à 90%"},{"i":126,"n":"Bison d’Europe","l":"Bison bonasus","b":["Taïga","Climat tempéré"],"c":"Mammalia","o":"Europe","st":"Espèce quasi menacée","fc":"$304.00","ch":"Neutral","rp":"Polygynie","g":"2 - 13","gm":"2 - 8","gf":"2 - 13","mx":"1","sp":"420m²","sh":"15m²","fr":"Niveau 3","fh":"1.25m","t":"-15°C à 28°C","ter":{"TERRE":"20-100","SABLE":"0-40","ROCHE":"0-20","HERBE":"30-100","NEIGE":"0-100","DÉTREMPÉ":"0-20"},"ne":[21,107]},{"i":127,"n":"Éléphant de savane d’Afrique","l":"Loxodonta africana","b":["Désert","Prairie","Zones humides"],"c":"Mammalia","o":"Afrique","st":"Espèce en danger","fc":"$1322.00","ch":"Confident","rp":"Polygynie","g":"2 - 16","gm":"2 - 5","gf":"2 - 16","mx":"1","sp":"502m²","sh":"56m²","im":"25m²","fr":"Niveau 4","fh":"3m","t":"14°C à 36°C","ter":{"TERRE":"20-40","SABLE":"10-40","ROCHE":"0-20","HERBE":"20-40","DÉTREMPÉ":"10-40"},"ne":[101,84,1]},{"i":128,"n":"Fusilier bleu et or","l":"Caesio teres","b":["Récif"],"c":"Actinopterygii","o":"Indo-Pacifique, récifs","st":"Préoccupation mineure","fc":"$125.00","ch":"Confident","g":"1 - 4","t":"21°C à 31°C","sa":"Eau salée","ter":{"EAU PROFONDE":"50m²"},"ne":[25,93,132,19,87,79,58,28,66,83,46,47]},{"i":129,"n":"Grand requin-marteau","l":"Sphyrna mokarran","b":["Haute mer","Récif"],"c":"Chondrichthyes","o":"Monde entier, océans tropicaux et tempérés chauds","st":"Espèce en danger critique d’extinction","fc":"$1064.00","ch":"Confident","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","fr":"Niveau 3","fh":"1m","t":"20°C à 28°C","sa":"Eau salée","ter":{"TERRE":"0-100","SABLE":"20-100","ROCHE":"0-20","EAU PROFONDE":"960m²"}},{"i":130,"n":"Manchot du Cap","l":"Spheniscus demersus","b":["Haute mer","Prairie"],"c":"Aves","o":"Afrique","st":"Espèce en danger critique d’extinction","fc":"$83.75","ch":"Neutral","rp":"Monogamie","g":"6 - 500","gm":"6 - 500","gf":"6 - 500","mx":"500","sp":"180m²","sh":"2m²","im":"135m²","fr":"Niveau 2","fh":"1m","t":"3°C à 36°C","ter":{"TERRE":"0-50","SABLE":"20-100","ROCHE":"10-100","EAU PROFONDE":"67m²"}},{"i":131,"n":"Messager sagittaire","l":"Sagittarius serpentarius","b":["Prairie"],"c":"Aves","o":"Afrique","st":"Espèce en danger","fc":"$625.00","ch":"Shy","rp":"Monogamie","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"200m²","sh":"10m²","fl":"60m²","fr":"Niveau 2","fh":"1m","t":"14°C à 36°C","ter":{"TERRE":"10-70","SABLE":"10-70","ROCHE":"0-20","HERBE RASE":"20-80","DÉTREMPÉ":"0-10"}},{"i":132,"n":"Platax à longues nageoires","l":"Platax pinnatus","b":["Récif"],"c":"Actinopterygii","o":"Récifs et côtes du Pacifique Ouest","st":"Préoccupation mineure","fc":"$125.00","ch":"Neutral","g":"1 - 5","t":"22°C à 28°C","sa":"Eau salée","ter":{"EAU PROFONDE":"100m²"},"ne":[25,93,19,128,87,79,58,28,66,83,46,47]},{"i":133,"n":"Tamarin-lion doré","l":"Leontopithecus rosalia","b":["Tropical"],"c":"Mammalia","o":"Amérique du Sud","st":"Espèce en danger","fc":"$317.00","ch":"Neutral","rp":"Monogamie","g":"2 - 8","gm":"2 - 3","gf":"2 - 3","mx":"7","sp":"55m²","sh":"2m²","cb":"15m²","fr":"Niveau 1","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"30-90","SABLE":"0-10","ROCHE":"0-20","HERBE RASE":"0-40"},"ne":[45,81]},{"i":134,"n":"Tigre de Sumatra","l":"Panthera tigris sumatrae","b":["Tropical","Zones humides"],"c":"Mammalia","o":"Asie du Sud-Est","st":"Espèce en danger","fc":"$1200.00","ch":"Neutral","rp":"Promiscuité sexuelle","g":"1 - 2","gm":"1 - 1","gf":"1 - 1","mx":"1","sp":"705m²","sh":"10m²","cb":"30m²","im":"40m²","fr":"Niveau 3","fh":"3m","t":"18°C à 33°C","ter":{"TERRE":"10-80","SABLE":"0-60","ROCHE":"0-20","HERBE":"20-90","DÉTREMPÉ":"0-30"}}];
+const N={
+"1":["Vit dans les savanes buissonneuses d’Afrique. Solitaire, il broute surtout des feuilles et des pousses, pas de l’herbe rase.","Plante des buissons et des arbustes plutôt que de l’herbe rase, ajoute une mare de boue et des coins d’ombre."],
+"2":["Oiseau des plaines ouvertes et des zones semi-arides, il vit en groupes et se déplace en courant.","Grand espace dégagé avec un coin de sable. Elle a l’air chez elle au milieu des zèbres et des antilopes."],
+"3":["Habitant des forêts d’Asie du Sud-Est, surtout actif la nuit, il passe sa vie dans les arbres et se sert de sa queue pour s’accrocher.","Mise sur la hauteur : branches, plateformes, passerelles, et des cachettes feuillues pour la journée."],
+"5":["Il vit dans les arbres des forêts tropicales de Sumatra, de façon plutôt solitaire.","Structures d’escalade très hautes, cordes, nids en hauteur, beaucoup de verdure."],
+"12":["Ours des forêts et des rivières d’Amérique du Nord, grand pêcheur de saumons.","Cours d’eau ou bassin avec des rochers, des troncs et de la végétation haute."],
+"24":["Chien sauvage de la savane qui vit en meute très soudée et parcourt de grandes distances.","Très grande surface, plusieurs abris, et pense à la meute plutôt qu’à un couple."],
+"32":["Habitant des savanes, il passe la nuit dans des terriers abandonnés et adore se rouler dans la boue.","Un terrier ou un abri bas, une mare de boue, un sol sec autour."],
+"38":["Antilope timide d’Afrique australe, qui vit en lisière de fourrés et de bois.","Végétation dense sur les bords et des cachettes, loin de la foule."],
+"41":["Charognard qui plane au-dessus des plaines d’Afrique et niche dans de grands arbres ou sur des falaises.","Volière haute avec perchoirs et arbres morts, un sol dégagé pour se poser."],
+"44":["Antilope des savanes boisées, en troupeau mené par un mâle dominant.","Herbe haute, quelques arbres pour l’ombre, assez de place pour le troupeau."],
+"52":["Antilope des plaines ouvertes d’Afrique australe, rapide, en troupeaux.","Grand espace ouvert. Elle se mélange bien avec zèbres et gazelles."],
+"59":["Vit en groupe mené par un mâle « dos argenté », dans les forêts d’Afrique centrale.","Sol herbeux, sous-bois dense, cachettes à l’écart du public."],
+"68":["Elle vit en clans dirigés par des femelles, dans les savanes et les zones arides, et creuse des terriers.","Abris style terrier, sol meuble, et un enclos bien sécurisé."],
+"72":["Il vit en gros troupeaux près de l’eau, se baigne et se couvre de boue.","Point d’eau, berge boueuse et herbe haute."],
+"74":["Petite gazelle des plaines herbeuses d’Afrique de l’Est, en grands troupeaux agiles.","Herbe rase sur de la surface, pense à un grand groupe."],
+"77":["Vit en meute dans des territoires immenses, de la forêt à la toundra.","Beaucoup de surface, relief, arbres et rochers pour se cacher et surveiller."],
+"80":["Il vit dans le désert du Kalahari, en clans, dans des réseaux de terriers. L’un d’eux monte la garde, debout.","Sol sableux, terriers, un petit rocher ou un monticule pour la vigie."],
+"84":["Brouteuse des feuilles d’acacias dans la savane, elle vit en petits groupes.","Très grand enclos, des arbres hauts, des mangeoires en hauteur."],
+"98":["Antilope des plaines sèches d’Afrique australe, célèbre pour ses grands bonds.","Sol sec et herbe rase, beaucoup de place pour courir."],
+"99":["Félin solitaire et nocturne, excellent grimpeur, il hisse ses proies dans les arbres.","Arbres, rochers, plateformes en hauteur et plusieurs cachettes."],
+"100":["Animal nocturne qui creuse et mange des fourmis et des termites. D’autres animaux réutilisent ses terriers.","Sol meuble, abris, un coin calme et sombre."],
+"101":["Brouteuse des feuilles d’acacias dans la savane, elle vit en petits groupes.","Très grand enclos, des arbres hauts, des mangeoires en hauteur."],
+"102":["Antilope des zones arides, résistante à la chaleur.","Sol sec, quelques rochers, de l’espace."],
+"108":["Antilope des plaines, célèbre pour ses grandes migrations en troupeaux.","Grand espace ouvert avec de l’herbe, et un groupe nombreux."],
+"110":["Seul grand félin vivant en groupe. Les lionnes forment le noyau de la troupe, et ils se reposent longtemps.","Un rocher en hauteur pour la vigie, de l’ombre, un point d’eau, une vue dégagée."],
+"114":["Il vit en troupeaux familiaux dans les plaines, souvent aux côtés de gnous et de gazelles.","Herbe, point d’eau, un grand espace. Un enclos mixte de savane est tout à fait crédible."],
+"115":["Vit en communautés dans les forêts d’Afrique de l’Ouest et utilise des outils.","Structures d’activités, arbres, cordes, jeux à fouiller."],
+"117":["Plus grand reptile du monde, il vit dans les estuaires et les mangroves.","Grand bassin, berge de sable ou de vase, zones de chauffe au soleil."],
+"118":["Il passe la journée dans l’eau et sort brouter à la nuit tombée.","Grand bassin profond, berges herbeuses, une vitre sous l’eau pour les visiteurs."],
+"127":["Troupeau mené par une matriarche, très liée à l’eau, à la boue et à de grands arbres.","Bain de boue, sable pour se poudrer, de grands arbres, beaucoup de place."],
+"130":["Il niche en colonies sur les côtes d’Afrique australe, dans des terriers ou sous les rochers.","Roche, sable, accès à l’eau, une grande colonie."],
+"131":["Oiseau qui marche de longues distances dans l’herbe pour chasser, et niche sur des acacias.","Herbe rase sur de la surface et un acacia ou un perchoir."],
+"133":["Petit primate monogame de la forêt atlantique du Brésil, qui vit en groupes familiaux.","Branches et cordes, feuillage dense et quelques nichoirs."],
+"134":["Tigre des forêts et des zones humides, solitaire et excellent nageur.","Végétation dense, un plan d’eau, des cachettes et des zones d’affût."],
+"82":["Requin plutôt calme des récifs et des lagons, qui aime reposer sur le fond.","Fond de sable et rochers, courants doux et grand bassin."],
+"97":["Requin de récif, souvent en eaux peu profondes.","Beaucoup de volume, des bords de récif et du sable."],
+"10":["Requin côtier à l’aspect impressionnant, mais plutôt tranquille.","Grand bassin profond avec des zones rocheuses."],
+"129":["Grand requin océanique et solitaire.","Immense bassin et surtout de la profondeur."],
+"4":["Il vit dans les forêts de bambous du centre de la Chine et mange presque uniquement du bambou.","Bambou en abondance, relief, climat frais."],
+"120":["Il vit dans les forêts de montagne d’Asie, grimpe bien et se nourrit surtout de bambou.","Arbres, plateformes en hauteur, bambou, climat frais."],
+"45":["Lémur de Madagascar qui vit en groupes dominés par les femelles et passe beaucoup de temps au sol.","Rochers et zones ensoleillées pour se réchauffer, un grand groupe."],
+"113":["Tortue marine des récifs coralliens, qui broute les éponges.","Bassin récif avec du relief, des cachettes et du sable."],
+"55":["Varan des rives du Nil qui nage très bien.","Berge de sable, bassin pour nager, soleil et cachettes."]
+}
+;
+const BIOME_ICON={"Tropical":"🌴","Prairie":"🌾","Désert":"🏜️","Climat tempéré":"🌳","Taïga":"🌲","Toundra":"❄️","Zones humides":"🪷","Mangrove":"🌿","Estuarien":"🌊","Lacs et rivières":"🏞️","Haute mer":"🐋","Récif":"🪸"};
+const CLASS_FR={Mammalia:"Mammifères",Aves:"Oiseaux",Reptilia:"Reptiles",Amphibia:"Amphibiens",Actinopterygii:"Poissons",Chondrichthyes:"Requins et raies",Insecta:"Insectes",Arachnida:"Arachnides",Chilopoda:"Myriapodes",Gastropoda:"Escargots",Scyphozoa:"Méduses"};
+const TERR={"TERRE":["Terre","#9b6b43"],"SABLE":["Sable","#d9b86a"],"SABLE FIN":["Sable fin","#e6cf93"],"SABLE GROSSIER":["Sable grossier","#c9a24e"],"ROCHE":["Roche","#8b8f8c"],"HERBE":["Herbe","#5ba35a"],"HERBE RASE":["Herbe rase","#7cbf6b"],"HERBE HAUTE":["Herbe haute","#3f8a4a"],"NEIGE":["Neige","#9bc4d6"],"DÉTREMPÉ":["Sol détrempé","#6a8f7a"]};
+const STATUS={todo:"À faire",doing:"En cours",done:"Terminé"};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const kind=r=>('hu' in r && !('sp' in r))?'viv':(('sa' in r && !('sp' in r))?'aqua':'land');
+const KIND_FR={land:"Terrestre",aqua:"Aquarium",viv:"Vivarium"};
+const num=s=>{const m=String(s||'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):0};
+const fmtM=s=>String(s).replace('m²',' m²');
+const tempR=r=>{const m=String(r.t||'').match(/(-?\d+)\s*°C à\s*(-?\d+)/);return m?[+m[1],+m[2]]:null};
+const consClass=s=>/critique/i.test(s)?'cons-crit':/en danger/i.test(s)?'cons-bad':/vuln|quasi/i.test(s)?'cons-mid':/mineure/i.test(s)?'cons-ok':'cons-na';
+D.forEach(r=>{r._k=kind(r);r._s=norm(r.n+' '+r.l+' '+(r.o||'')+' '+(CLASS_FR[r.c]||''))});
+
+/* ---------- état ---------- */
+const defaultZones=()=>[
+  {id:'z-safari',name:'Safari',emoji:'🦒',hint:'Circuit interne en voiturettes',enclos:[]},
+  {id:'z-aqua',name:'Aquarium',emoji:'🦈',hint:'Bassin cylindrique à requins au centre',enclos:[]},
+  {id:'z-viv',name:'Vivarium',emoji:'🦎',hint:'',enclos:[]}
+];
+let S={tab:'especes',q:'',type:'',cls:'',sort:'nom',biomes:[],detail:null,zones:defaultZones(),ts:0,delArm:null,backupOpen:false,backupText:''};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function validZones(zs){
+  if(!Array.isArray(zs)) return false;
+  try{zs.forEach(z=>{if(!z||typeof z.name!=='string'||!Array.isArray(z.enclos))throw 0;
+    z.enclos.forEach(e=>{if(!e||!Array.isArray(e.sp)||e.sp.some(i=>!Number.isInteger(i)||i<0||i>=D.length))throw 0;
+      e.status=STATUS[e.status]?e.status:'todo';e.id=String(e.id||uid());e.name=String(e.name||'Enclos');e.note=String(e.note||'')});
+    z.id=String(z.id||'z-'+uid());});return true;}catch(e){return false}
+}
+try{const raw=localStorage.getItem('pz2-carnet-v1'); if(raw){const o=JSON.parse(raw); if(validZones(o.zones)){S.zones=o.zones;S.ts=o.ts||0;}}}catch(e){}
+let storageOK=true, sync='local', cloudRef=null, saveTimer=null, writing=false, dirty=false;
+const SYNC_TXT={local:'Ton zoo est gardé dans ce navigateur. Connecte-toi à ton compte Claude pour le retrouver sur tous tes appareils.',connecting:'☁️ Connexion à ta sauvegarde…',ok:'☁️ Ton zoo est synchronisé avec ton compte : tu le retrouves sur tous tes appareils.',slow:'Sauvegarde en ligne injoignable pour l’instant : tes modifications restent dans ce navigateur.',err:'Sauvegarde en ligne indisponible : tes modifications restent dans ce navigateur.'};
+function setSync(s){sync=s;const el=document.getElementById('syncmsg');if(el)el.textContent=SYNC_TXT[s];}
+function save(){
+  S.ts=Date.now();
+  try{localStorage.setItem('pz2-carnet-v1',JSON.stringify({zones:S.zones,ts:S.ts}));}catch(e){storageOK=false;}
+  if(cloudRef){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flushCloud,900);}
+}
+async function flushCloud(){
+  if(!cloudRef||!dirty) return;
+  if(writing){saveTimer=setTimeout(flushCloud,900);return;}
+  writing=true;dirty=false;
+  try{await cloudRef.set({zones:S.zones,ts:S.ts});setSync('ok');}catch(e){setSync('err');}
+  writing=false;
+  if(dirty){clearTimeout(saveTimer);saveTimer=setTimeout(flushCloud,900);}
+}
+(async function(){
+  try{
+    if(!window.claude||!window.claude.use) return;
+    const [dbm,um]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!dbm||!um) return;
+    const id=await um.id(); if(!id) return;
+    cloudRef=dbm.doc('data/users/'+id+'/zoo'); setSync('connecting');
+    const timer=setTimeout(()=>setSync('slow'),10000);
+    cloudRef.onSnapshot(snap=>{
+      clearTimeout(timer);
+      const d=snap.exists?snap.data():null;
+      if(d&&validZones(d.zones)&&(d.ts||0)>S.ts){
+        const ae=document.activeElement;
+        if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){
+          S.zones=d.zones;S.ts=d.ts;
+          try{localStorage.setItem('pz2-carnet-v1',JSON.stringify({zones:S.zones,ts:S.ts}));}catch(e){}
+          render();
+        }
+      } else if(!d&&!snap.metadata.fromCache&&S.zones.some(z=>z.enclos.length)){dirty=true;flushCloud();}
+      if(!snap.metadata.fromCache||d) setSync('ok');
+    },()=>{clearTimeout(timer);setSync('err');});
+  }catch(e){}
+})();
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- compatibilité ---------- */
+function rel(a,b){
+  if(a===b) return 'same';
+  const A=D[a],B=D[b];
+  const aE=(A.e||[]).includes(b)||(B.e||[]).includes(a);
+  if(aE) return 'thrive';
+  const aN=(A.ne||[]).includes(b)||(B.ne||[]).includes(a);
+  return aN?'neutral':'no';
+}
+function enclosCheck(sp){
+  const out={level:'solo',msgs:[],bad:[],thrive:0,neutral:0,biomes:null,temp:null};
+  if(!sp.length) return out;
+  const ts=sp.map(i=>tempR(D[i])).filter(Boolean);
+  if(ts.length){const lo=Math.max(...ts.map(t=>t[0])),hi=Math.min(...ts.map(t=>t[1])); out.temp=lo<=hi?[lo,hi]:false;}
+  let bs=null; sp.forEach(i=>{const b=D[i].b||[]; bs=bs===null?b.slice():bs.filter(x=>b.includes(x));}); out.biomes=bs;
+  if(sp.length<2) return out;
+  for(let x=0;x<sp.length;x++)for(let y=x+1;y<sp.length;y++){
+    const r=rel(sp[x],sp[y]);
+    if(r==='thrive')out.thrive++; else if(r==='neutral')out.neutral++; else if(r==='no')out.bad.push([sp[x],sp[y]]);
+  }
+  out.level=out.bad.length?'bad':(out.neutral?'ok':'great');
+  return out;
+}
+function suggestions(sp){
+  if(!sp.length) return [];
+  const res=[];
+  D.forEach((r,j)=>{
+    if(sp.includes(j)) return;
+    let thr=0,ok=true;
+    for(const m of sp){const v=rel(m,j); if(v==='no'){ok=false;break;} if(v==='thrive')thr++;}
+    if(ok) res.push([j,thr]);
+  });
+  return res.sort((a,b)=>b[1]-a[1]||D[a[0]].n.localeCompare(D[b[0]].n,'fr')).slice(0,14);
+}
+
+/* ---------- conseils générés depuis les données ---------- */
+function genTips(r){
+  const t=[], k=r._k;
+  if(k==='viv'){t.push(`Vivarium : température ${r.t}, humidité ${r.hu}. Prévois des cachettes et de quoi chauffer ou humidifier.`);}
+  if(r.cb) t.push(`Zone escaladable d’au moins ${fmtM(r.cb)} : branches, plateformes et cordes à différentes hauteurs.`);
+  if(r.fl) t.push(`Zone de vol de ${fmtM(r.fl)} : volière haute et couverte, avec des perchoirs étagés.`);
+  if(k==='land'&&r.im) t.push(`Prévois ${fmtM(r.im)} de plan d’eau pour se baigner, en plus de la partie terrestre.`);
+  if(r.ter&&r.ter['EAU PROFONDE']) t.push(`Bassin avec ${fmtM(r.ter['EAU PROFONDE'])} d’eau profonde au minimum.`);
+  if(r.sa) t.push(`Eau : ${r.sa.toLowerCase()}, à ${r.t}.`);
+  if(r.ch==='Shy') t.push('Caractère « timide » dans le jeu : cachettes et enclos loin des allées passantes.');
+  if(r.g&&k!=='viv'){const g=r.g.replace(' - ','–'); t.push(`Groupe conseillé : ${g} individu${g==='1–1'?'':'s'}${r.mx&&r.mx!=='1'?`, jusqu’à ${r.mx} par sexe`:''}.`);}
+  if(r.ter&&r.ter['NEIGE']&&num(r.ter['NEIGE'])===0&&/-?\d+-100/.test(r.ter['NEIGE'])&&tempR(r)&&tempR(r)[0]<0) t.push('Supporte le froid : de la neige au sol est possible.');
+  return t;
+}
+
+
+/* ---------- icônes, paysages, croquis ---------- */
+const EMO=[["rhinoceros","🦏"],["girafe","🦒"],["zebre","🦓"],["lion","🦁"],["tigre","🐅"],["leopard","🐆"],["panthere","🐆"],["lynx","🐆"],["elephant","🐘"],["hippopotame","🦛"],["loup","🐺"],["lycaon","🐺"],["hyene","🐺"],["grizzly","🐻"],["ours","🐻"],["panda","🐼"],["cerf","🦌"],["bison","🦬"],["gnou","🐃"],["buffle","🐃"],["sanglier","🐗"],["phacochere","🐗"],["babiroussa","🐗"],["chameau","🐫"],["cheval","🐴"],["lievre","🐇"],["castor","🦫"],["loutre","🦦"],["gorille","🦍"],["orang","🦧"],["chimpanze","🐒"],["siamang","🐒"],["lemur","🐒"],["tamarin","🐒"],["dendrolague","🦘"],["lamantin","🦭"],["manchot","🐧"],["flamant","🦩"],["aigle","🦅"],["pygargue","🦅"],["vautour","🦅"],["hibou","🦉"],["toucan","🦜"],["perruche","🦜"],["paon-du-jour","🦋"],["requin","🦈"],["raie","🐟"],["mourine","🐟"],["carpe koi","🎏"],["poisson-clown","🐠"],["baliste","🐠"],["chirurgien","🐠"],["demoiselle","🐠"],["nason","🐠"],["poisson-cocher","🐠"],["poisson-ballon","🐡"],["poisson-bagnard","🐠"],["fusilier","🐠"],["platax","🐠"],["diagramme","🐠"],["rascasse","🐠"],["tortue","🐢"],["crocodile","🐊"],["gavial","🐊"],["varan","🦎"],["komodo","🦎"],["gila","🦎"],["scinque","🦎"],["serpent","🐍"],["vipere","🐍"],["anaconda","🐍"],["boa","🐍"],["crotale","🐍"],["grenouille","🐸"],["rainette","🐸"],["kokoi","🐸"],["triton","🦎"],["salamandre","🦎"],["axolotl","🦎"],["meduse","🪼"],["escargot","🐌"],["scarabee","🪲"],["monarque","🦋"],["morpho","🦋"],["machaon","🦋"],["pachliopta","🦋"],["pieride","🦋"],["mygale","🕷️"],["scorpion","🦂"],["scolopendre","🐛"],["phyllie","🐛"],["truite","🐟"],["thon","🐟"],["dorade","🐟"],["merou","🐟"],["vivaneau","🐟"],["napoleon","🐟"],["poisson-lune","🐟"],["poisson-tigre","🐟"],["carangue","🐟"],["pilchard","🐟"],["gourami","🐟"],["rotengle","🐟"],["loche","🐟"],["arc-en-ciel","🐟"],["tropheus","🐟"],["binturong","🐾"]];
+const EMO_CLASS={Mammalia:"🐾",Aves:"🐦",Reptilia:"🦎",Amphibia:"🐸",Actinopterygii:"🐟",Chondrichthyes:"🦈",Insecta:"🦋",Arachnida:"🕷️",Chilopoda:"🐛",Gastropoda:"🐌",Scyphozoa:"🪼"};
+function emo(r){if(r._e)return r._e;const n=norm(r.n);const m=EMO.find(([k])=>n.includes(k));r._e=m?m[1]:(EMO_CLASS[r.c]||'🐾');return r._e}
+const BIO_TXT={"Prairie":"Vastes étendues d’herbe, quelques arbres isolés, saisons sèches et pluies bien marquées.","Tropical":"Forêt chaude et humide, végétation dense sur plusieurs étages, sol couvert de feuilles.","Désert":"Sable et roche, très peu d’eau, gros écarts de température entre le jour et la nuit.","Climat tempéré":"Forêts de feuillus et prairies, avec quatre saisons bien marquées.","Taïga":"Forêt froide de conifères, sol couvert d’aiguilles et neige en hiver.","Toundra":"Terrain ouvert et gelé, avec une végétation rase de mousses et de lichens.","Zones humides":"Marais, roselières et eaux peu profondes bordées de hautes herbes.","Mangrove":"Arbres aux racines plongées dans une eau salée peu profonde, entre terre et mer.","Estuarien":"Là où le fleuve rencontre la mer : vasières, bancs de sable et eau saumâtre.","Lacs et rivières":"Eau douce calme ou courante, berges de roches, de galets ou de végétation.","Haute mer":"Eau profonde et ouverte, sans fond visible, où l’on nage en continu.","Récif":"Eaux chaudes et claires, coraux et cachettes pour les petits poissons."};
+let SID=0;
+function scene(b){
+  const id='sc'+(++SID);
+  const P={"Prairie":["#f6dc9b","#fcf1d3","#cdb36b","#b79b55"],"Tropical":["#b6e0c2","#e6f5e0","#2f7a46","#1f5c34"],"Désert":["#f4c286","#fbe5bd","#e4b46c","#cf9a4f"],"Climat tempéré":["#b9ddf1","#eaf6fb","#72b25c","#58984a"],"Taïga":["#c8d9dd","#eef3f2","#4f7258","#3a5844"],"Toundra":["#d3e4f0","#f6f9fc","#eaf0f4","#cfdbe3"],"Zones humides":["#c6e4d8","#eef7f1","#86ab8e","#5f8a70"],"Mangrove":["#c3e6d3","#eaf6ee","#2d6c5a","#1f5143"],"Estuarien":["#f1d8b0","#fbf0dc","#d8c590","#6aaabd"],"Lacs et rivières":["#bfe0f3","#eef8fd","#3f8fb0","#2f7898"],"Haute mer":["#3b92b8","#0d3a63","#0d3a63","#0a2d4f"],"Récif":["#8fdbe0","#2a9bb0","#e8d29a","#d4bb7c"]};
+  const c=P[b]||P["Prairie"];
+  const tree=(x,y,s,col)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-22" width="4" height="22" fill="#6b4a2f"/><circle cx="0" cy="-28" r="13" fill="${col}"/><circle cx="-9" cy="-22" r="9" fill="${col}"/><circle cx="9" cy="-22" r="9" fill="${col}"/></g>`;
+  const pine=(x,y,s,col)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-8" width="4" height="8" fill="#5b4330"/><path d="M0-48 L12-24 H-12Z M0-36 L16-10 H-16Z M0-24 L20 -4 H-20Z" fill="${col}"/></g>`;
+  const acacia=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q2-14 -1-26 L3-26 Q5-12 3 0Z" fill="#5b4330"/><ellipse cx="0" cy="-29" rx="26" ry="7" fill="#6b8a3a"/><ellipse cx="-8" cy="-33" rx="14" ry="5" fill="#7ea044"/></g>`;
+  const palm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q6-20 2-42" stroke="#6b4a2f" stroke-width="4" fill="none"/><g fill="#2f8a4a"><path d="M2-42 Q-16-52 -30-38 Q-14-44 2-42Z"/><path d="M2-42 Q20-54 34-40 Q18-44 2-42Z"/><path d="M2-42 Q-6-60 -20-62 Q-4-56 2-42Z"/><path d="M2-42 Q10-62 24-62 Q8-56 2-42Z"/></g></g>`;
+  const cactus=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#4f8a4a"><rect x="-4" y="-34" width="8" height="34" rx="4"/><rect x="-14" y="-24" width="6" height="14" rx="3"/><rect x="-14" y="-14" width="14" height="5" rx="2"/><rect x="8" y="-28" width="6" height="14" rx="3"/><rect x="0" y="-18" width="14" height="5" rx="2"/></g>`;
+  const grass=(x,y,col)=>`<path d="M${x} ${y} l-3-12 M${x} ${y} l0-15 M${x} ${y} l3-12" stroke="${col}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+  const reed=(x,y)=>`<g stroke="#6f8f4c" stroke-width="2" fill="none"><path d="M${x} ${y} q-2-20 -4-34"/><path d="M${x+5} ${y} q1-22 3-38"/><path d="M${x+10} ${y} q-1-16 -3-28"/></g><ellipse cx="${x-4}" cy="${y-36}" rx="2.5" ry="6" fill="#7a5a36"/>`;
+  const coral=(x,y,col)=>`<g stroke="${col}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} ${y} v-18 M${x} ${y-8} l-9-10 M${x} ${y-12} l9-12"/></g>`;
+  const mount=(pts,col)=>`<path d="${pts}" fill="${col}" opacity=".55"/>`;
+  let body='';
+  const sun=`<circle cx="322" cy="30" r="15" fill="#fff7cf" opacity=".95"/>`;
+  switch(b){
+    case 'Prairie': body=sun+mount('M0 84 Q60 60 120 80 T260 76 T400 82 V120H0Z','#d9c58a')+`<rect y="86" width="400" height="34" fill="${c[2]}"/>`+acacia(90,92,1.1)+acacia(280,90,.8)+[20,55,130,170,215,250,330,370].map(x=>grass(x,108,c[3])).join('');break;
+    case 'Tropical': body=mount('M0 70 Q80 40 160 66 T320 60 T400 66 V120H0Z','#7fbf8f')+`<rect y="88" width="400" height="32" fill="${c[2]}"/>`+palm(70,96,1.2)+palm(250,98,1.0)+palm(340,94,1.3)+`<path d="M0 0 Q30 30 20 60 M400 0 Q372 34 380 66" stroke="#2f7a46" stroke-width="5" fill="none"/>`+`<ellipse cx="150" cy="104" rx="30" ry="10" fill="${c[3]}"/>`;break;
+    case 'Désert': body=sun+`<path d="M0 90 Q70 56 150 84 T300 78 T400 86 V120H0Z" fill="${c[2]}"/><path d="M0 104 Q100 82 200 102 T400 98 V120H0Z" fill="${c[3]}"/>`+cactus(70,100,1)+cactus(310,98,.8);break;
+    case 'Climat tempéré': body=sun+mount('M0 72 Q90 44 180 70 T400 66 V120H0Z','#a9cfa0')+`<rect y="90" width="400" height="30" fill="${c[2]}"/>`+tree(60,96,1.1,'#4f9a47')+tree(150,98,.8,'#5fae52')+tree(300,96,1.2,'#46903f');break;
+    case 'Taïga': body=mount('M0 76 L60 46 L120 74 L200 40 L280 72 L340 52 L400 76 V120H0Z','#9db5b8')+`<rect y="92" width="400" height="28" fill="${c[2]}"/>`+[30,80,130,190,250,300,360].map((x,i)=>pine(x,100,1.1-(i%3)*.15,i%2?'#2f5a42':'#3b6a4d')).join('');break;
+    case 'Toundra': body=mount('M0 82 Q80 56 170 80 T400 74 V120H0Z','#c3d2dd')+`<rect y="90" width="400" height="30" fill="${c[2]}"/><path d="M0 104 Q100 92 200 104 T400 102 V120H0Z" fill="${c[3]}"/>`+[60,150,260,340].map(x=>`<ellipse cx="${x}" cy="94" rx="9" ry="4" fill="#8aa38a"/>`).join('');break;
+    case 'Zones humides': body=sun+`<rect y="82" width="400" height="38" fill="#7fb8b0"/><path d="M0 82 Q100 74 200 82 T400 80" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/>`+reed(30,100)+reed(60,106)+reed(330,102)+reed(360,106)+`<ellipse cx="170" cy="100" rx="14" ry="4" fill="#5d9a5a"/><ellipse cx="220" cy="106" rx="11" ry="3.5" fill="#6aa965"/><circle cx="224" cy="103" r="3" fill="#f6b7c8"/>`;break;
+    case 'Mangrove': body=`<rect y="76" width="400" height="44" fill="#4d9a86"/>`+[80,200,320].map(x=>`<g><circle cx="${x}" cy="40" r="26" fill="${c[2]}"/><circle cx="${x-18}" cy="48" r="16" fill="${c[3]}"/><circle cx="${x+18}" cy="48" r="16" fill="${c[3]}"/><path d="M${x} 56 L${x-14} 100 M${x} 56 L${x-4} 100 M${x} 56 L${x+8} 100 M${x} 56 L${x+16} 100" stroke="#6b4a2f" stroke-width="3" fill="none"/></g>`).join('')+`<path d="M0 90 Q100 84 200 90 T400 88" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;break;
+    case 'Estuarien': body=sun+`<rect y="78" width="400" height="42" fill="#7bb5c4"/><path d="M0 92 Q120 70 250 96 T400 90 V120H0Z" fill="${c[2]}"/><path d="M0 108 Q140 96 270 108 T400 104 V120H0Z" fill="#e6d6a8"/><path d="M40 88 h50 M270 84 h70" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;break;
+    case 'Lacs et rivières': body=mount('M0 70 L70 36 L130 66 L210 30 L290 68 L350 44 L400 66 V120H0Z','#a9bfd0')+`<rect y="74" width="400" height="46" fill="${c[2]}"/><path d="M0 84 Q100 78 200 84 T400 82 M0 100 Q100 94 200 100 T400 98" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>`+sun;break;
+    case 'Haute mer': body=`<g fill="#fff" opacity=".07"><path d="M60 0 L110 0 L170 120 L90 120Z"/><path d="M200 0 L240 0 L300 120 L230 120Z"/></g><path d="M0 12 Q50 4 100 12 T200 12 T300 12 T400 12" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>`+[[60,70,3],[90,50,2],[250,86,3],[320,40,2],[350,92,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".25"/>`).join('');break;
+    case 'Récif': body=`<g fill="#fff" opacity=".1"><path d="M70 0 L120 0 L180 120 L100 120Z"/></g><path d="M0 12 Q50 4 100 12 T200 12 T300 12 T400 12" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/><path d="M0 100 Q100 90 200 100 T400 98 V120H0Z" fill="${c[2]}"/>`+coral(50,104,'#f08a8a')+coral(100,106,'#f4b860')+coral(170,102,'#c78ae0')+coral(250,104,'#f08a8a')+coral(310,106,'#f4b860')+coral(360,102,'#e07aa8')+`<ellipse cx="140" cy="60" rx="9" ry="5" fill="#f6a33a"/><ellipse cx="290" cy="48" rx="8" ry="4.5" fill="#ffd34d"/>`;break;
+    default: body='';
+  }
+  return `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(b)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="120" fill="url(#${id})"/>${body}</svg>`;
+}
+function mainBiome(r){return (r.b&&r.b[0])||(r._k==='aqua'?'Récif':'Prairie')}
+function domTerrain(r){
+  let best=null,bv=-1;
+  Object.entries(r.ter||{}).forEach(([k,v])=>{if(k==='EAU PROFONDE'||!TERR[k])return;const m=String(v).match(/(\d+)-(\d+)/);if(!m)return;const mid=(+m[1]+ +m[2])/2;if(mid>bv){bv=mid;best=k}});
+  return best?TERR[best][1]:'#b9d3a0';
+}
+function croquis(r){
+  const k=r._k;
+  if(k==='viv') return `<div class="croq"><svg viewBox="0 0 360 200" role="img" aria-label="Terrarium"><rect x="10" y="10" width="340" height="180" rx="14" fill="#f4efd9" stroke="#b9b08a" stroke-width="3"/><rect x="20" y="130" width="320" height="50" rx="8" fill="#a8825a"/><rect x="24" y="134" width="312" height="14" rx="6" fill="#6f9a5a"/><circle cx="70" cy="60" r="22" fill="#ffd96a" opacity=".85"/><g fill="#5b8a4f"><path d="M250 130 q10-60 40-70 q-8 40-18 70Z"/><path d="M280 130 q18-40 50-40 q-20 30-34 40Z"/></g><text x="70" y="66" text-anchor="middle" font-size="16">☀️</text><text x="180" y="112" text-anchor="middle" font-size="40">${emo(r)}</text></svg>
+    <div class="legend2"><div><i style="background:#ffd96a"></i><span><b>${esc(r.t||'')}</b><small>Température à garder</small></span></div><div><i style="background:#8fc3d6"></i><span><b>${esc(r.hu||'')}</b><small>Humidité du terrarium</small></span></div><div><i style="background:#a8825a"></i><span><b>Cachettes et substrat</b><small>Roches, écorces, feuillage selon l’espèce</small></span></div></div></div>`;
+  const sp=num(r.sp),im=num(r.im),deep=num(r.ter&&r.ter['EAU PROFONDE']);
+  const W=360,H=225;
+  if(k==='aqua'||(!sp&&deep)){
+    const area=Math.max(deep,1),kk=area/(W*H),w=Math.sqrt(area*1.6),h=area/w;
+    return `<div class="croq"><svg viewBox="0 0 ${W+20} ${H+20}" role="img" aria-label="Croquis du bassin"><defs><linearGradient id="tk${r.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad6e6"/><stop offset="1" stop-color="#1f6f8a"/></linearGradient></defs><rect x="10" y="10" width="${W}" height="${H}" rx="22" fill="url(#tk${r.i})" stroke="#2a7f94" stroke-width="4"/><path d="M20 40 Q80 30 140 40 T260 40 T350 40" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><text x="${W/2+10}" y="${H/2+30}" text-anchor="middle" font-size="64">${emo(r)}</text><text x="${W/2+10}" y="${H-8}" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">≈ ${w.toFixed(0)} m × ${h.toFixed(0)} m</text></svg>
+    <div class="legend2"><div><i style="background:var(--water)"></i><span><b>≥ ${fmtM(r.ter['EAU PROFONDE'])} d’eau profonde</b><small>Croquis de principe : seule la surface est connue</small></span></div>${r.sa?`<div><i style="background:#8fc3d6"></i><span><b>${esc(r.sa)}</b><small>Type d’eau</small></span></div>`:''}${r.t?`<div><i style="background:#ffd96a"></i><span><b>${esc(r.t)}</b><small>Température de l’eau</small></span></div>`:''}${r.g?`<div><i style="background:#cfe6d2"></i><span><b>${esc(r.g.replace(' - ','–'))} individus</b><small>Groupe conseillé</small></span></div>`:''}</div></div>`;
+  }
+  const area=sp+im,kk=area/(W*H),px=m=>Math.sqrt(m/kk);
+  const wm=Math.sqrt(area*1.6),hm=area/wm;
+  let shapes='';
+  const sh=num(r.sh);
+  if(im){const b=Math.sqrt(im/kk/(Math.PI*1.5)),a=1.5*b,cx=Math.min(W-a-12,W*.72),cy=Math.min(H-b-12,H*.7);shapes+=`<ellipse cx="${10+cx}" cy="${10+cy}" rx="${a}" ry="${b}" fill="#7cc3d6" stroke="#2a7f94" stroke-width="3"/>`}
+  const cb=num(r.cb); if(cb){const w=Math.min(px(cb)*1.3,W-40),h=Math.min(cb/kk/w,H-40);shapes+=`<rect x="22" y="${10+H-h-14}" width="${w}" height="${h}" rx="10" fill="none" stroke="#2f6b44" stroke-width="3" stroke-dasharray="8 6"/><text x="${22+w/2}" y="${10+H-h/2-6}" text-anchor="middle" font-size="22">🌳</text>`}
+  if(sh){const s=Math.max(px(sh),16);shapes+=`<rect x="24" y="24" width="${s}" height="${s}" rx="5" fill="#b37a4c" stroke="#7a4f2c" stroke-width="3"/><text x="${24+s/2}" y="${24+s/2+6}" text-anchor="middle" font-size="16">🏠</text>`}
+  const scaleM=10,sc=px(scaleM*scaleM)/1; /* longueur de 10 m en px */
+  const len=Math.sqrt(scaleM*scaleM/kk);
+  return `<div class="croq"><svg viewBox="0 0 ${W+20} ${H+36}" role="img" aria-label="Croquis de l’enclos"><rect x="10" y="10" width="${W}" height="${H}" rx="18" fill="${domTerrain(r)}" stroke="#7a6a45" stroke-width="4"/><g opacity=".25" fill="#fff">${[[80,60],[200,40],[300,110],[150,150],[260,180],[60,190],[330,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>${shapes}<text x="${W-30}" y="44" font-size="34" text-anchor="middle">${emo(r)}</text><g transform="translate(14 ${H+26})"><path d="M0 0 H${len}" stroke="#27322b" stroke-width="3"/><path d="M0-5 V5 M${len}-5 V5" stroke="#27322b" stroke-width="3"/><text x="${len+8}" y="5" font-size="13" font-weight="800" fill="#27322b">10 m</text></g><text x="${W}" y="${H+30}" text-anchor="end" font-size="13" font-weight="800" fill="#27322b">≈ ${wm.toFixed(0)} × ${hm.toFixed(0)} m</text></svg>
+  <div class="legend2"><div><i style="background:${domTerrain(r)};border:1px solid #7a6a45"></i><span><b>${fmtM(r.sp)} de terrain</b><small>Couleur : terrain dominant</small></span></div>${sh?`<div><i style="background:#b37a4c"></i><span><b>Abri ${fmtM(r.sh)}</b><small>Intérieur à prévoir</small></span></div>`:''}${cb?`<div><i style="border:2px dashed #2f6b44"></i><span><b>Escalade ${fmtM(r.cb)}</b><small>Arbres, plateformes, cordes</small></span></div>`:''}${im?`<div><i style="background:#7cc3d6"></i><span><b>Plan d’eau ${fmtM(r.im)}</b><small>En plus du terrain</small></span></div>`:''}${r.fl?`<div><i style="background:#e8f0f8;border:1px solid #9bb"></i><span><b>Volière ${fmtM(r.fl)}</b><small>Zone de vol couverte</small></span></div>`:''}<div style="color:var(--muted);font-size:13px">Croquis de principe : les surfaces sont proportionnelles, pas leur emplacement.</div></div></div>`;
+}
+function sceneSection(r){
+  const bs=(r.b&&r.b.length)?r.b.slice(0,4):[mainBiome(r)];
+  return `<div class="scenes">${bs.map(b=>`<figure class="scene">${scene(b)}<figcaption><b>${BIOME_ICON[b]||''} ${esc(b)}</b>${esc(BIO_TXT[b]||'')}</figcaption></figure>`).join('')}</div>`;
+}
+function photoLinks(r){
+  const q=encodeURIComponent(r.l.replace(/ sp\.$/,'')),qn=encodeURIComponent(r.n);
+  return `<div class="photos"><a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${q}" target="_blank" rel="noopener">📷 Photos de l’animal</a><a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${q}%20habitat" target="_blank" rel="noopener">🏞️ Photos de son habitat</a><a href="https://fr.wikipedia.org/w/index.php?search=${qn}" target="_blank" rel="noopener">📖 Fiche Wikipédia</a></div><div class="note-src">Photos libres de Wikimedia Commons : elles s’ouvrent dans un nouvel onglet.</div>`;
+}
+
+/* ---------- vues ---------- */
+function inZoo(i){return S.zones.some(z=>z.enclos.some(e=>e.sp.includes(i)))}
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  const app=document.getElementById('app');
+  app.innerHTML=S.tab==='especes'?viewSpecies():S.tab==='zoo'?viewZoo():viewAbout();
+  renderModal();
+}
+function filtered(){
+  const q=norm(S.q.trim());
+  let L=D.filter(r=>(!q||r._s.includes(q))&&(!S.type||r._k===S.type)&&(!S.cls||r.c===S.cls)&&(!S.biomes.length||S.biomes.some(b=>(r.b||[]).includes(b))));
+  const by={nom:(a,b)=>a.n.localeCompare(b.n,'fr'),surf:(a,b)=>num(b.sp||b.im||0)-num(a.sp||a.im||0)||a.n.localeCompare(b.n,'fr'),cout:(a,b)=>num(b.fc)-num(a.fc),groupe:(a,b)=>num((b.g||'').split('-')[1])-num((a.g||'').split('-')[1])};
+  return L.sort(by[S.sort]||by.nom);
+}
+function viewSpecies(){
+  const L=filtered();
+  const classes=[...new Set(D.map(r=>r.c))].sort((a,b)=>(CLASS_FR[a]||a).localeCompare(CLASS_FR[b]||b,'fr'));
+  const biomes=Object.keys(BIOME_ICON);
+  return `<section class="panel filters" aria-label="Filtres">
+    <div class="frow">
+      <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Chercher un animal, un continent…" value="${esc(S.q)}" aria-label="Rechercher"></label>
+      <select id="type" aria-label="Type d’enclos"><option value="">Tous les enclos</option><option value="land"${S.type==='land'?' selected':''}>Terrestres</option><option value="aqua"${S.type==='aqua'?' selected':''}>Aquarium</option><option value="viv"${S.type==='viv'?' selected':''}>Vivarium</option></select>
+      <select id="cls" aria-label="Classe"><option value="">Toutes les classes</option>${classes.map(c=>`<option value="${c}"${S.cls===c?' selected':''}>${CLASS_FR[c]||c}</option>`).join('')}</select>
+      <select id="sort" aria-label="Tri"><option value="nom"${S.sort==='nom'?' selected':''}>Tri : nom</option><option value="surf"${S.sort==='surf'?' selected':''}>Tri : plus grand espace</option><option value="groupe"${S.sort==='groupe'?' selected':''}>Tri : plus grand groupe</option><option value="cout"${S.sort==='cout'?' selected':''}>Tri : coût de nourriture</option></select>
+    </div>
+    <div class="chips" aria-label="Biomes">${biomes.map(b=>`<button class="chip" data-biome="${esc(b)}" aria-pressed="${S.biomes.includes(b)}">${BIOME_ICON[b]} ${b}</button>`).join('')}</div>
+  </section>
+  <p class="count">${L.length} espèce${L.length>1?'s':''}${(S.q||S.type||S.cls||S.biomes.length)?' trouvée'+(L.length>1?'s':''):''}</p>
+  ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="panel empty">Aucune espèce avec ces filtres.<br><button class="btn ghost sm" data-action="reset" style="margin-top:12px">Réinitialiser</button></div>`}`;
+}
+function card(r){
+  const space=r.sp?fmtM(r.sp):(r.ter&&r.ter['EAU PROFONDE']?fmtM(r.ter['EAU PROFONDE']):(r.im?fmtM(r.im):'—'));
+  const lab=r.sp?'Terre':(r._k==='viv'?'Humidité':'Eau');
+  const val=r._k==='viv'?esc(r.hu||'—'):space;
+  return `<button class="card" data-open="${r.i}" aria-label="Ouvrir la fiche ${esc(r.n)}">
+    <div class="banner">${scene(mainBiome(r))}<span class="av" aria-hidden="true">${emo(r)}</span></div>
+    <div class="tag-row"><span class="pill ${r._k}">${KIND_FR[r._k]}</span>${inZoo(r.i)?'<span class="pill in">Dans ton zoo</span>':''}</div>
+    <div><h3>${esc(r.n)}</h3><div class="lat">${esc(r.l)}</div></div>
+    <div class="biomes">${(r.b||[]).map(b=>`${BIOME_ICON[b]||''} ${esc(b)}`).join(' · ')}</div>
+    <div class="mini"><div><b>${val}</b><span>${lab}</span></div><div><b>${esc((r.g||'—').replace(' - ','–'))}</b><span>Groupe</span></div><div><b>${esc(r.t?r.t.replace(/°C/g,'°').replace(' à ','→'):'—')}</b><span>Temp.</span></div></div>
+  </button>`;
+}
+
+function rangeBar(label,rng,color,right){
+  const m=String(rng).match(/(\d+)\s*-\s*(\d+)/); if(!m) return '';
+  const a=+m[1],b=+m[2];
+  return `<div class="bar"><span>${label}</span><div class="track"><div class="seg" style="left:${a}%;width:${Math.max(b-a,2)}%;background:${color}"></div></div><span>${right||a+' – '+b+' %'}</span></div>`;
+}
+function tempBar(r){
+  const t=tempR(r); if(!t) return '';
+  const lo=-40,hi=45,L=((t[0]-lo)/(hi-lo))*100,W=Math.max(((t[1]-t[0])/(hi-lo))*100,3);
+  return `<div class="bar"><span>Température</span><div class="track"><div class="seg" style="left:${L}%;width:${W}%;background:linear-gradient(90deg,#4aa3c4,#e0a43a,#c4663a)"></div></div><span>${t[0]}° à ${t[1]}°</span></div>`;
+}
+function relChips(list,thrive){return list.map(j=>`<button class="relchip${thrive?' thrive':''}" data-open="${j}">${esc(D[j].n)}</button>`).join('')}
+
+function modalHTML(r){
+  const note=N[r.i];
+  const tips=genTips(r);
+  const tiles=[];
+  if(r.sp) tiles.push(['Surface terrestre',fmtM(r.sp)]);
+  if(r.sh) tiles.push(['Abri',fmtM(r.sh)]);
+  if(r.cb) tiles.push(['Zone escaladable',fmtM(r.cb)]);
+  if(r.fl) tiles.push(['Zone de vol',fmtM(r.fl)]);
+  if(r.im) tiles.push(['Zone immergée',fmtM(r.im)]);
+  if(r.fr) tiles.push(['Clôture',r.fr+' · '+(r.fh||'')]);
+  if(r.t) tiles.push(['Température',r.t]);
+  if(r.hu) tiles.push(['Humidité',r.hu]);
+  if(r.sa) tiles.push(['Salinité',r.sa]);
+  const terr=r.ter?Object.entries(r.ter).filter(([k])=>k!=='EAU PROFONDE'&&TERR[k]).map(([k,v])=>rangeBar(TERR[k][0],v,TERR[k][1])).join(''):'';
+  const deep=r.ter&&r.ter['EAU PROFONDE']?`<div class="bar"><span>Eau profonde</span><div class="track"><div class="seg" style="left:0;width:100%;background:var(--water)"></div></div><span>≥ ${fmtM(r.ter['EAU PROFONDE'])}</span></div>`:'';
+  const e=r.e||[],n=r.ne||[];
+  const targets=S.zones.map(z=>`<optgroup label="${esc(z.name)}">${z.enclos.map(en=>`<option value="e:${z.id}:${en.id}">${esc(en.name)}</option>`).join('')}<option value="n:${z.id}">➕ Nouvel enclos</option></optgroup>`).join('');
+  const defZone=r._k==='aqua'?'z-aqua':r._k==='viv'?'z-viv':'z-safari';
+  return `<div class="m-head"><button class="m-close" data-action="close" aria-label="Fermer">✕</button>
+    <span class="av" aria-hidden="true">${emo(r)}</span><h2>${esc(r.n)}</h2><div class="lat">${esc(r.l)}</div>
+    <div class="tag-row"><span class="pill ${r._k}" style="background:#fff">${KIND_FR[r._k]}</span><span class="pill ${consClass(r.st||'')}">${esc(r.st||'')}</span><span class="pill cons-na">${esc(CLASS_FR[r.c]||r.c)}</span><span class="pill cons-na">🌍 ${esc(r.o||'')}</span></div>
+  </div>
+  <div class="m-body">
+    <div class="sec"><h3>🌿 Dans la nature → dans ton enclos</h3>
+      ${note?`<div class="nature"><div class="nbox wild"><b>Vie sauvage</b>${esc(note[0])}</div><div class="nbox tip"><b>Dans ton enclos</b>${esc(note[1])}</div></div>`:`<p style="margin:0;color:var(--muted)">Pas encore de fiche « vie sauvage » rédigée pour cette espèce. Voici ce que disent les données du jeu :</p>`}
+      ${tips.length?`<ul class="bul">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+      <div class="note-src">Les notes « vie sauvage » sont des repères généraux écrits à la main. Les chiffres viennent de la Zoopédie.</div>
+    </div>
+    <div class="sec"><h3>🏞️ Son habitat naturel</h3>${sceneSection(r)}<div style="margin-top:10px">${photoLinks(r)}</div></div>
+    <div class="sec"><h3>🧭 Croquis de l’enclos</h3>${croquis(r)}</div>
+    <div class="sec"><h3>📐 Habitat minimum requis</h3>
+      <div class="tiles">${tiles.map(([a,b])=>`<div class="tile"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
+      <div class="bars" style="margin-top:14px">${tempBar(r)}${terr}${deep}</div>
+    </div>
+    <div class="sec"><h3>👥 Groupe et caractère</h3>
+      <div class="tiles">
+        <div class="tile"><span>Groupe mixte</span><b>${esc((r.g||'—').replace(' - ','–'))}</b></div>
+        ${r.gm?`<div class="tile"><span>Mâles</span><b>${esc(r.gm.replace(' - ','–'))}</b></div><div class="tile"><span>Femelles</span><b>${esc(r.gf.replace(' - ','–'))}</b></div>`:''}
+        ${r.rp?`<div class="tile"><span>Reproduction</span><b style="font-size:16px">${esc(r.rp)}</b></div>`:''}
+        ${r.ch?`<div class="tile"><span>Caractère</span><b>${esc(({Shy:'Timide',Neutral:'Neutre',Confident:'Confiant'})[r.ch]||r.ch)}</b></div>`:''}
+        <div class="tile"><span>Nourriture / période</span><b>${esc(r.fc||'—')}</b></div>
+      </div>
+    </div>
+    <div class="sec"><h3>🤝 Cohabitation</h3>
+      ${e.length||n.length?`${e.length?`<p style="margin:0 0 6px;font-weight:800;color:var(--green-d)">S’épanouissent ensemble</p><div class="rel">${relChips(e,true)}</div>`:''}
+      ${n.length?`<p style="margin:12px 0 6px;font-weight:800;color:#5a5a3d">Cohabitation neutre</p><div class="rel">${relChips(n,false)}</div>`:''}`:`<p style="margin:0;color:var(--muted)">Aucune espèce compatible dans la Zoopédie : cet animal a son propre enclos.</p>`}
+    </div>
+    <div class="sec"><h3>➕ Ajouter à mon zoo</h3>
+      <div class="addbox"><select id="addTarget" aria-label="Enclos de destination">${targets}</select><button class="btn" data-add="${r.i}">Ajouter</button></div>
+    </div>
+  </div>`;
+}
+function renderModal(){
+  const ov=document.getElementById('overlay'),m=document.getElementById('modal');
+  if(S.detail==null){ov.classList.remove('open');document.body.style.overflow='';return;}
+  const keep=document.getElementById('addTarget');const prev=keep?keep.value:null;
+  m.innerHTML=modalHTML(D[S.detail]);
+  const sel=document.getElementById('addTarget');
+  const r=D[S.detail], defZone=r._k==='aqua'?'z-aqua':r._k==='viv'?'z-viv':'z-safari';
+  if(sel){const want='n:'+defZone; const opt=[...sel.options].find(o=>o.value===want); if(opt)sel.value=want;}
+  ov.classList.add('open');document.body.style.overflow='hidden';
+}
+function openSpecies(i){S.detail=i;renderModal();document.getElementById('overlay').scrollTop=0}
+
+/* ---------- Mon zoo ---------- */
+function viewZoo(){
+  const all=S.zones.flatMap(z=>z.enclos);
+  const c={todo:0,doing:0,done:0};all.forEach(e=>c[e.status]++);
+  const tot=all.length,pct=tot?Math.round((c.done/tot)*100):0;
+  const species=new Set(all.flatMap(e=>e.sp));
+  return `<div class="panel overall"><div><div class="big">${pct}%</div><small style="color:var(--muted);font-weight:700">de ton zoo terminé</small></div>
+    <div class="prog"><div class="pbar" aria-label="Progression"><i style="width:${tot?c.done/tot*100:0}%;background:var(--green)"></i><i style="width:${tot?c.doing/tot*100:0}%;background:var(--amber)"></i></div>
+    <div class="legend"><span><b style="background:var(--green)"></b>${c.done} terminé${c.done>1?'s':''}</span><span><b style="background:var(--amber)"></b>${c.doing} en cours</span><span><b style="background:#c9c2a7"></b>${c.todo} à faire</span><span>· ${tot} enclos · ${species.size} espèce${species.size>1?'s':''}</span></div></div></div>
+  ${S.zones.map(zoneHTML).join('')}
+  <div class="panel newzone"><input class="inp" id="newZone" placeholder="Nouvelle zone (ex. Asie, Ferme, Nocturama…)" style="flex:1;min-width:200px" maxlength="40"><button class="btn" data-action="addzone">Ajouter une zone</button></div>
+  <div class="panel backup"><h3 style="font-size:19px;color:var(--green-d)">💾 Sauvegarde</h3>
+    <p id="syncmsg" style="margin:0;color:var(--muted);font-size:14.5px">${esc(SYNC_TXT[sync])}</p>
+    <p style="margin:0;color:var(--muted);font-size:13.5px">Tu peux aussi copier une sauvegarde à la main, par précaution.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-action="export">Afficher / copier la sauvegarde</button><button class="btn ghost sm" data-action="import">Restaurer depuis le texte ci-dessous</button></div>
+    ${S.backupOpen?`<textarea id="backupText" spellcheck="false" aria-label="Sauvegarde">${esc(S.backupText)}</textarea>`:''}
+  </div>`;
+}
+function zoneHTML(z){
+  const arm=S.delArm==='z:'+z.id;
+  return `<section class="zone" data-zone="${z.id}">
+    <div class="zhead"><span class="ico">${z.emoji||'🐾'}</span><input class="zname" data-zname="${z.id}" value="${esc(z.name)}" aria-label="Nom de la zone" maxlength="40">${z.hint?`<small>${esc(z.hint)}</small>`:''}
+      <div class="sp"><button class="btn sm" data-newenc="${z.id}">+ Enclos</button>${arm?`<button class="btn danger sm" data-delzone="${z.id}">Supprimer la zone ?</button>`:`<button class="btn ghost sm" data-armzone="${z.id}" aria-label="Supprimer la zone">🗑</button>`}</div></div>
+    ${z.enclos.length?`<div class="encl-grid">${z.enclos.map(e=>enclHTML(z,e)).join('')}</div>`:`<div class="panel empty" style="padding:22px">Aucun enclos ici pour l’instant. Ajoute-en un, ou ouvre une fiche espèce et choisis cette zone.</div>`}
+  </section>`;
+}
+function enclHTML(z,e){
+  const chk=enclosCheck(e.sp);
+  const sugg=suggestions(e.sp);
+  let v='';
+  if(e.sp.length>=2){
+    const bad=chk.bad.map(([a,b])=>`${esc(D[a].n)} + ${esc(D[b].n)}`);
+    const lines=[];
+    if(chk.temp===false) lines.push('Aucune plage de température commune : les espèces demandent des climats différents.');
+    else if(chk.temp&&e.sp.length>1) lines.push(`Température commune : ${chk.temp[0]}° à ${chk.temp[1]}°.`);
+    if(chk.biomes&&!chk.biomes.length) lines.push('Aucun biome commun.');
+    if(chk.level==='bad') v=`<div class="verdict bad">⚠️ Cohabitation non prévue pour :<ul>${bad.map(x=>`<li>${x}</li>`).join('')}</ul>${lines.length?`<ul>${lines.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
+    else v=`<div class="verdict ${chk.level}">${chk.level==='great'?'✅ Tout le monde s’épanouit ensemble.':'👍 Cohabitation possible : '+(chk.thrive?chk.thrive+' paire(s) épanouie(s), ':'')+chk.neutral+' neutre(s).'}${lines.length?`<ul>${lines.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
+  } else if(e.sp.length===1){
+    const r=D[e.sp[0]];
+    v=`<div class="verdict solo">${(r.e&&r.e.length)||(r.ne&&r.ne.length)?'Cet animal peut partager son enclos : voir les suggestions.':'Cet animal vit seul dans son enclos.'}</div>`;
+  }
+  const arm=S.delArm==='e:'+e.id;
+  return `<article class="panel encl ${e.status}" data-enc="${e.id}" data-z="${z.id}">
+    <div class="erow"><input class="ename" data-ename="${e.id}" value="${esc(e.name)}" aria-label="Nom de l’enclos" maxlength="50">
+      <select data-estatus="${e.id}" aria-label="Statut">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}"${e.status===k?' selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="spchips">${e.sp.length?e.sp.map(i=>`<span class="spchip"><button data-open="${i}">${esc(D[i].n)}</button><button class="x" data-rmsp="${e.id}:${i}" aria-label="Retirer ${esc(D[i].n)}">✕</button></span>`).join(''):'<span style="color:var(--muted);font-size:14px">Aucune espèce</span>'}</div>
+    ${v}
+    ${sugg.length&&e.sp.length?`<div class="sugg">Peuvent rejoindre cet enclos :<div>${sugg.map(([j,t])=>`<button class="relchip${t?' thrive':''}" data-sugg="${e.id}:${j}">+ ${esc(D[j].n)}</button>`).join('')}</div></div>`:''}
+    <div class="addsp"><input class="inp" list="dl-species" data-addsp="${e.id}" placeholder="Ajouter une espèce…" aria-label="Ajouter une espèce"><button class="btn ghost sm" data-addspbtn="${e.id}">Ajouter</button></div>
+    <textarea data-enote="${e.id}" placeholder="Notes : déco, idées, ce qu’il reste à faire…" aria-label="Notes">${esc(e.note||'')}</textarea>
+    <div style="display:flex;justify-content:flex-end">${arm?`<button class="btn danger sm" data-delenc="${e.id}">Supprimer cet enclos ?</button>`:`<button class="btn ghost sm" data-armenc="${e.id}">🗑 Supprimer</button>`}</div>
+  </article>`;
+}
+function viewAbout(){
+  return `<div class="panel about"><h2>À propos</h2>
+    <p>Carnet de zoo est un outil de fan pour préparer ton zoo dans Planet Zoo 2 : chercher une espèce, voir ce qu’il lui faut, imaginer des enclos mixtes et suivre l’avancement de chaque zone.</p>
+    <p>Les chiffres (surfaces, températures, terrains, compatibilités) viennent de la <a href="https://www.planetzoogame.com/fr-FR/2/zoop%C3%A9die" target="_blank" rel="noopener">Zoopédie officielle</a>. Si le jeu est mis à jour, vérifie là-bas : ce carnet n’est pas affilié à Frontier. Les notes « vie sauvage » sont des repères généraux écrits à la main pour une quarantaine d’espèces, pas des données du jeu.</p>
+    <p>Le crotale diamantin de l’Ouest n’est pas dans la liste : sa fiche n’affichait pas encore les besoins d’habitat au moment de la lecture.</p>
+    <p>Ton zoo reste dans ce navigateur. Pense à copier la sauvegarde (onglet « Mon zoo ») avant de changer d’appareil.</p></div>`;
+}
+
+/* ---------- actions ---------- */
+function findEnc(id){for(const z of S.zones){const e=z.enclos.find(x=>x.id===id);if(e)return[z,e]}return[null,null]}
+function addSpecies(eid,i){
+  const[z,e]=findEnc(eid); if(!e) return;
+  if(e.sp.includes(i)){toast('Déjà dans cet enclos');return;}
+  e.sp.push(i); save(); render();
+}
+function newEnclos(zid,i){
+  const z=S.zones.find(x=>x.id===zid); if(!z) return null;
+  const e={id:uid(),name:i!=null?D[i].n:'Enclos '+(z.enclos.length+1),status:'todo',sp:i!=null?[i]:[],note:''};
+  z.enclos.push(e); save(); return e;
+}
+function matchSpecies(text){
+  const q=norm(text.trim()); if(!q) return null;
+  const ex=D.find(r=>norm(r.n)===q); if(ex) return ex.i;
+  const m=D.filter(r=>norm(r.n).includes(q)); return m.length===1?m[0].i:null;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button,[data-open]'); if(!t){ if(ev.target.id==='overlay'){S.detail=null;renderModal();} return; }
+  const d=t.dataset;
+  if(d.tab){S.tab=d.tab;S.delArm=null;try{history.replaceState(null,'','#'+d.tab)}catch(e){}render();window.scrollTo(0,0);return}
+  if(d.open!==undefined){openSpecies(+d.open);return}
+  if(d.biome){const b=d.biome;S.biomes=S.biomes.includes(b)?S.biomes.filter(x=>x!==b):[...S.biomes,b];render();return}
+  if(d.action==='close'){S.detail=null;renderModal();return}
+  if(d.action==='reset'){S.q='';S.type='';S.cls='';S.biomes=[];render();return}
+  if(d.add!==undefined){
+    const sel=document.getElementById('addTarget'); if(!sel||!sel.value){toast('Choisis un enclos');return}
+    const [k,a,b]=sel.value.split(':'); const i=+d.add;
+    if(k==='n'){const e=newEnclos(a,i);toast('Ajouté dans un nouvel enclos');}
+    else{const[z,e]=findEnc(b); if(e&&!e.sp.includes(i)){e.sp.push(i);save();toast('Ajouté à « '+e.name+' »');}else toast('Déjà dans cet enclos');}
+    renderModal(); if(S.tab!=='especes'||true){const keep=S.detail;render();}
+    return;
+  }
+  if(d.newenc){newEnclos(d.newenc,null);render();return}
+  if(d.armenc){S.delArm='e:'+d.armenc;render();return}
+  if(d.delenc){S.zones.forEach(z=>z.enclos=z.enclos.filter(e=>e.id!==d.delenc));S.delArm=null;save();render();return}
+  if(d.armzone){S.delArm='z:'+d.armzone;render();return}
+  if(d.delzone){S.zones=S.zones.filter(z=>z.id!==d.delzone);S.delArm=null;save();render();return}
+  if(d.action==='addzone'){const el=document.getElementById('newZone');const n=(el.value||'').trim(); if(!n){toast('Donne un nom à la zone');return} S.zones.push({id:'z-'+uid(),name:n,emoji:'🐾',hint:'',enclos:[]});save();render();return}
+  if(d.rmsp){const[eid,i]=d.rmsp.split(':');const[z,e]=findEnc(eid);if(e){e.sp=e.sp.filter(x=>x!==+i);save();render();}return}
+  if(d.sugg){const[eid,j]=d.sugg.split(':');addSpecies(eid,+j);return}
+  if(d.addspbtn){const inp=document.querySelector(`[data-addsp="${d.addspbtn}"]`);const i=matchSpecies(inp.value);if(i==null){toast('Espèce introuvable : choisis dans la liste');return}addSpecies(d.addspbtn,i);return}
+  if(d.action==='export'){S.backupOpen=true;S.backupText=JSON.stringify({v:1,zones:S.zones});render();const ta=document.getElementById('backupText');if(ta){ta.focus();ta.select();try{navigator.clipboard.writeText(S.backupText).then(()=>toast('Sauvegarde copiée'),()=>toast('Copie le texte à la main'))}catch(e){toast('Copie le texte à la main')}}return}
+  if(d.action==='import'){const ta=document.getElementById('backupText');if(!ta){S.backupOpen=true;S.backupText='';render();toast('Colle ta sauvegarde puis reclique');return}
+    try{const o=JSON.parse(ta.value);if(!o||!validZones(o.zones))throw 0;
+      S.zones=o.zones;save();render();toast('Zoo restauré');
+    }catch(e){toast('Sauvegarde invalide')}return}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target,d=t.dataset;
+  if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);return}
+  if(d.zname){const z=S.zones.find(x=>x.id===d.zname);if(z){z.name=t.value;save();}return}
+  if(d.ename){const[z,e]=findEnc(d.ename);if(e){e.name=t.value;save();}return}
+  if(d.enote){const[z,e]=findEnc(d.enote);if(e){e.note=t.value;save();}return}
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,d=t.dataset;
+  if(t.id==='type'){S.type=t.value;render();return}
+  if(t.id==='cls'){S.cls=t.value;render();return}
+  if(t.id==='sort'){S.sort=t.value;render();return}
+  if(d.estatus){const[z,e]=findEnc(d.estatus);if(e){e.status=t.value;save();render();}return}
+  if(d.addsp){const i=matchSpecies(t.value);if(i!=null)addSpecies(d.addsp,i);return}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&S.detail!=null){S.detail=null;renderModal();}
+  if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.addsp){const i=matchSpecies(ev.target.value);if(i!=null)addSpecies(ev.target.dataset.addsp,i);else toast('Espèce introuvable : choisis dans la liste');}
+});
+(function(){const dl=document.createElement('datalist');dl.id='dl-species';dl.innerHTML=D.slice().sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(r=>`<option value="${esc(r.n)}"></option>`).join('');document.body.appendChild(dl);})();
+(function(){const h=(location.hash||'').replace('#','');if(['especes','zoo','infos'].includes(h))S.tab=h;})();
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(['especes','zoo','infos'].includes(h)&&h!==S.tab){S.tab=h;render();}});
+render();
+</script>
+</body>
+</html>
