@@ -1,4 +1,4 @@
-name: Deploy sur GitHub Pages
+name: Deploy PWA sur GitHub Pages
 
 on:
   push:
@@ -24,10 +24,48 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Préparer le site (fichiers statiques uniquement)
+      - name: Préparer le site (PWA)
         run: |
-          mkdir _site
-          cp index.html manifest.json sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
+          set -e
+          mkdir -p _site
+          for f in index.html manifest.json sw.js; do
+            test -f "$f" || { echo "::error::Fichier manquant à la racine du dépôt : $f"; exit 1; }
+            cp "$f" _site/
+          done
+          cat > /tmp/icons.py <<'PYEOF'
+          import zlib, struct, sys, os
+          def png(path, size, maskable=False):
+              s=size; c=s/2
+              R=s*(0.30 if maskable else 0.38)
+              bg=(47,107,68); cream=(245,240,225); terra=(196,102,58)
+              pad=(c, c+R*0.02+R*0.42*1.7/2, R*0.42*1.25, R*0.42*0.85)  # cx, cy, rx, ry
+              tr=R*0.17
+              toes=[(c+dx*R*0.9, c+dy*R*0.9) for dx,dy in [(-0.62,-0.18),(-0.22,-0.52),(0.22,-0.52),(0.62,-0.18)]]
+              rows=[]
+              for y in range(s):
+                  row=bytearray([0])
+                  for x in range(s):
+                      col=bg
+                      if (x-c)**2+(y-c)**2<=R*R:
+                          col=cream
+                          if ((x-pad[0])/pad[2])**2+((y-pad[1])/pad[3])**2<=1: col=bg
+                          for tx,ty in toes:
+                              if ((x-tx)/(tr*1.1))**2+((y-ty)/(tr*1.4))**2<=1: col=terra
+                      row+=bytes(col)
+                  rows.append(bytes(row))
+              raw=b''.join(rows)
+              def chunk(t,d): 
+                  b=t+d; return struct.pack('>I',len(d))+b+struct.pack('>I',zlib.crc32(b)&0xffffffff)
+              data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',s,s,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
+              open(path,'wb').write(data)
+          out=sys.argv[1]
+          png(os.path.join(out,'icon-192.png'),192)
+          png(os.path.join(out,'icon-512.png'),512)
+          png(os.path.join(out,'icon-maskable-512.png'),512,True)
+          png(os.path.join(out,'apple-touch-icon.png'),180)
+          PYEOF
+          python3 /tmp/icons.py _site
+          ls -la _site
 
       - name: Configurer Pages
         uses: actions/configure-pages@v5
